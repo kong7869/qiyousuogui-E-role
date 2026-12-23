@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>器有所归 - 管理员网页原型</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+:root { --primary: #2563eb; --bg: #f5f7fa; --card: #fff; --border: #e4e7ed; --text: #303133; --text-sub: #909399; --success: #67c23a; --warning: #e6a23c; --danger: #f56c6c; }
+body { background: var(--bg); color: var(--text); }
+
+/* 登录页 */
+.login-wrap { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); }
+.login-card { background: #fff; padding: 40px; border-radius: 12px; width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,.15); }
+.login-card h2 { text-align: center; margin-bottom: 28px; color: var(--primary); }
+.form-item { margin-bottom: 20px; }
+.form-item label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-sub); }
+.form-item input, .form-item select, .form-item textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; outline: none; }
+.form-item input:focus { border-color: var(--primary); }
+.btn { padding: 10px 18px; border: none; border-radius: 6px; background: var(--primary); color: #fff; cursor: pointer; font-size: 14px; }
+.btn:hover { opacity: .9; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-secondary { background: #f0f2f5; color: var(--text); }
+.btn-danger { background: var(--danger); }
+.btn-success { background: var(--success); }
+.login-tip { margin-top: 16px; font-size: 12px; color: var(--text-sub); text-align: center; }
+.op-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-op { width: 96px; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+
+/* 主布局 */
+.main-layout { display: none; min-height: 100vh; }
+.sidebar { width: 220px; background: #1e293b; color: #fff; padding: 20px 0; position: fixed; top: 0; left: 0; bottom: 0; }
+.sidebar .logo { padding: 0 20px 24px; font-size: 18px; font-weight: 700; border-bottom: 1px solid #334155; }
+.nav-item { padding: 14px 20px; cursor: pointer; font-size: 14px; color: #cbd5e1; }
+.nav-item.active, .nav-item:hover { background: var(--primary); color: #fff; }
+.content { margin-left: 220px; padding: 24px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.topbar h1 { font-size: 20px; }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.admin-info { font-size: 14px; color: var(--text-sub); }
+.btn-logout { padding: 8px 14px; font-size: 13px; background: #f0f2f5; color: var(--text); }
+
+/* 卡片与表格 */
+.card { background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--text-sub); font-weight: 500; background: #fafafa; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+.tag-model { background: #ecf5ff; color: var(--primary); }
+.tag-human { background: #f0f9eb; color: var(--success); }
+.tag-warn { background: #fdf6ec; color: var(--warning); }
+.tag-danger { background: #fef0f0; color: var(--danger); }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.row > .card { flex: 1; min-width: 300px; }
+.stat-card { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.1); }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab { padding: 8px 16px; border-radius: 6px; cursor: pointer; background: #f0f2f5; font-size: 14px; }
+.tab.active { background: var(--primary); color: #fff; }
+.stat-num { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+.toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.toolbar input, .toolbar select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+.empty { text-align: center; color: var(--text-sub); padding: 30px 0; }
+
+/* Toast 提示 */
+#toast { position: fixed; top: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+.toast-item { padding: 12px 18px; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.12); font-size: 14px; border-left: 4px solid var(--primary); animation: slideIn .25s ease; }
+.toast-item.success { border-left-color: var(--success); }
+.toast-item.error { border-left-color: var(--danger); }
+.toast-item.warn { border-left-color: var(--warning); }
+@keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ===== E 角色增强：联调状态 / 识别框 / 质量提示 ===== */
+.link-bar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:#eef2ff; border-bottom:1px solid #dbe3ff; font-size:13px; flex-wrap:wrap; }
+.link-dot { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:6px; }
+.link-on { background:#67c23a; } .link-off { background:#e6a23c; }
+.mode-sel { padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; }
+.photo-stage { position:relative; width:100%; max-width:560px; aspect-ratio:4/3; background:#37474f; border-radius:8px; overflow:hidden; margin:12px 0; }
+.photo-stage svg { position:absolute; inset:0; width:100%; height:100%; }
+.det-box { fill:rgba(37,99,235,.10); stroke:#5b9bff; stroke-width:2.5; cursor:pointer; transition:fill .15s, stroke .15s; }
+.det-box:hover, .det-box.hl { fill:rgba(37,99,235,.30); stroke:#f56c6c; stroke-width:4; }
+.det-box.conflict { stroke:#e6a23c; stroke-dasharray:6 4; }
+.det-label { font-size:13px; fill:#fff; paint-order:stroke; stroke:#12232e; stroke-width:3px; font-weight:600; }
+.quality-tip { padding:10px 14px; border-radius:8px; font-size:13px; margin:8px 0; line-height:1.7; }
+.q-ok { background:#f0f9eb; color:#1f6f4b; } .q-warn { background:#fdf6ec; color:#a86a1e; }
+.op-id { font-family:Consolas,monospace; font-size:11px; color:#909399; }
+.legend-item { display:inline-flex; align-items:center; gap:6px; margin:4px 12px 4px 0; cursor:pointer; font-size:13px; }
+.legend-item .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+.cand-pop { position:absolute; background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); z-index:5; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- 登录视图 -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <h2>管理员账号登录</h2>
+    <div class="form-item">
+      <label>账号</label>
+      <input type="text" id="loginAccount" value="admin">
+    </div>
+    <div class="form-item">
+      <label>密码</label>
+      <input type="password" id="loginPwd" value="123456">
+    </div>
+    <button class="btn" style="width:100%" onclick="doLogin()">登录</button>
+  </div>
+</div>
+
+<!-- 主布局 -->
+<div class="main-layout" id="mainLayout">
+  <aside class="sidebar">
+    <div class="logo">器有所归</div>
+    <div class="nav-item active" data-view="inventory" onclick="switchView('inventory')">台账与盘点</div>
+    <div class="nav-item" data-view="borrow" onclick="switchView('borrow')">借还与复核</div>
+    <div class="nav-item" data-view="material" onclick="switchView('material')">资料管理</div>
+    <div class="nav-item" data-view="question" onclick="switchView('question')">题库审核</div>
+  </aside>
+  <div class="content">
+
+    <div class="link-bar" id="linkBar">
+      <span><span class="link-dot link-off" id="linkDot"></span><b id="linkText">联调状态：正在检测后端…</b></span>
+      <span>联调方式：</span>
+      <select class="mode-sel" id="modeSel" onchange="setMode(this.value)">
+        <option value="local">本地后端联调（127.0.0.1:8901）</option>
+        <option value="cloud">云端服务（读 config.example.json）</option>
+        <option value="mock">本地模拟（不发请求，可离线演示）</option>
+      </select>
+      <button class="btn btn-secondary" onclick="checkBackend()">重新连接</button>
+      <button class="btn btn-secondary" onclick="resetStock()">重置演示库存</button>
+      <span id="modeHint" style="color:var(--text-sub)"></span>
+    </div>
+    <div class="topbar">
+      <h1 id="viewTitle">台账与盘点</h1>
+      <div class="topbar-right">
+        <div class="admin-info">当前管理员：admin</div>
+        <button class="btn btn-logout" onclick="logout()">退出登录</button>
+      </div>
+    </div>
+
+    <!-- ===== 视图：台账与盘点 ===== -->
+    <div id="view-inventory">
+      <div class="row">
+        <div class="card stat-card" onclick="scrollToCard('cardCatalog')"><div class="stat-num" id="statTypes">18</div><div class="stat-label">在库器材种类</div></div>
+        <div class="card stat-card" onclick="scrollToCard('cardRecognize')"><div class="stat-num" id="statBoxes">36</div><div class="stat-label">当前盒位数量</div></div>
+        <div class="card stat-card" onclick="scrollToCard('cardBatch')"><div class="stat-num" id="statPending">2</div><div class="stat-label">待确认盘点批次</div></div>
+      </div>
+
+      <div class="card" id="cardCatalog">
+        <div class="card-title">器材目录管理</div>
+        <div class="toolbar">
+          <button class="btn" onclick="toast('演示：打开新增器材表单（正式版对接后台新增接口）','info')">新增器材</button>
+          <input id="catalogSearch" placeholder="搜索名称 / 别名 / 盒号" oninput="renderCatalog()">
+        </div>
+        <table>
+          <thead><tr><th>标准名称</th><th>别名</th><th>编号盒</th><th>有效照片</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="cardRecognize">
+        <div class="card-title">照片上传与识别结果</div>
+        <div class="toolbar">
+          <input type="text" id="uploadBox" placeholder="盒号" value="A-01">
+          <input type="datetime-local" id="uploadTime">
+          <button class="btn" onclick="uploadSingle()">上传照片</button>
+          <button class="btn btn-secondary" onclick="batchUpload()">批量上传</button>
+          <button class="btn btn-secondary" onclick="openPatchForm()">补录器材</button>
+        </div>
+        <div class="tabs">
+          <div class="tab active" id="tabDetail" onclick="switchRecognizeView('detail')">逐件明细</div>
+          <div class="tab" id="tabGroup" onclick="switchRecognizeView('group')">按类计数</div>
+        </div>
+        <div id="recognizeDetail">
+          <table>
+            <thead><tr><th>器材名称</th><th>类别</th><th>盒号</th><th>数量</th><th>区域（0-1比例）</th><th>结果来源</th><th>操作</th></tr></thead>
+            <tbody id="recognizeBody"></tbody>
+          </table>
+        </div>
+        <div id="recognizeGroup" style="display:none">
+          <table>
+            <thead><tr><th>器材类别</th><th>合计数量</th><th>涉及器材</th></tr></thead>
+            <tbody id="recognizeGroupBody"></tbody>
+          </table>
+        </div>
+        <div id="patchForm" style="display:none; margin-top:12px; border:1px dashed var(--border); border-radius:8px; padding:16px;">
+          <div class="toolbar">
+            <input id="patchName" placeholder="器材名称">
+            <select id="patchCat"><option>电学仪表</option><option>导线</option><option>力学器材</option><option>光学器材</option><option>其他</option></select>
+            <input id="patchBox" placeholder="盒号" value="A-01">
+            <input id="patchQty" type="number" min="1" placeholder="数量" value="1">
+            <input id="patchRegion" placeholder="区域框，如 [0.12,0.21,0.38,0.65]">
+            <button class="btn btn-success" onclick="submitPatch()">确认补录</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('patchForm').style.display='none'">取消</button>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:20px">照片识别框叠加（E1：SVG viewBox = 原图尺寸，按比例缩放）</div>
+        <div class="toolbar">
+          <button class="btn" onclick="runQualityCheck()">上传并检查质量（E2）</button>
+          <button class="btn btn-secondary" onclick="runVision()">调用识图返回检测框</button>
+          <span id="qualityResult"></span>
+        </div>
+        <div class="photo-stage" id="photoStage">
+          <svg id="detSvg" viewBox="0 0 800 600" preserveAspectRatio="none">
+            <rect width="800" height="600" fill="#37474f"/>
+            <g fill="#546e7a" opacity="0.85">
+              <rect x="90" y="120" width="180" height="300" rx="8"/>
+              <rect x="340" y="100" width="180" height="280" rx="8"/>
+              <rect x="600" y="180" width="160" height="220" rx="8"/>
+            </g>
+            <g id="detBoxes"></g>
+          </svg>
+        </div>
+        <div style="font-size:13px;color:var(--text-sub)">点下方器材名高亮对应框；点框展开候选类别。冲突项（错误名称碰巧也在目录里）优先复核。</div>
+        <div id="detLegend" style="margin-top:10px"></div>
+        <div id="candPop" class="cand-pop" style="display:none"></div>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">
+          支持补漏器材、行内修改类别 / 数量 / 区域；模型原始建议与人工确认结果分别留存。同批次同一盒仅保留一份有效确认结果。
+        </div>
+      </div>
+
+      <div class="card" id="cardBatchUpload">
+        <div class="card-title">批量上传 · 逐盒确认</div>
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:12px;">多盒照片批量上传后逐图识别；每盒在候选结果中选择一份有效结果并确认，同盒同批次其余候选不再计入库存。</div>
+        <div id="batchUploadBody"></div>
+      </div>
+
+      <div class="card" id="cardBatch">
+        <div class="card-title">盘点记录</div>
+        <div class="tabs">
+          <div class="tab active" data-tab="first" onclick="switchTab(this)">首次确认建档（初始化库存）</div>
+          <div class="tab" data-tab="review" onclick="switchTab(this)">后续盘点（账实复核）</div>
+        </div>
+        <table>
+          <thead><tr><th>盘点批次</th><th>盒号</th><th>盘点时间</th><th>逐件计数</th><th>确认人</th><th>操作</th></tr></thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">盒内空位推荐</div>
+        <div style="font-size:14px; line-height:1.8">
+          模型推荐盒位 A-02 右侧空位可存放滑动变阻器；管理员可选择推荐位置并确认实际存放位置。
+          <div style="margin-top:12px">
+            <button class="btn btn-success" onclick="adoptSlot()">采纳推荐位置</button>
+            <button class="btn btn-secondary" onclick="toast('演示：手动在盒位平面图上调整存放位置','info')">手动调整位置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 视图：借还与复核 ===== -->
+    <div id="view-borrow" style="display:none">
+      <div class="card" style="border-left:4px solid var(--primary)">
+        <div class="card-title">验收演示：A-01 电流表 5 件的借还与幂等去重（E3）</div>
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:10px">
+          依次点 ①→⑤：借 2（剩 3）→重复借出被拦截→还 1（4）→还 1（5）→重复归还被拦截（仍为 5）。
+          当前 A-01 电流表库存：<b id="demoStock" style="font-size:18px;color:var(--primary)">5</b> 件
+        </div>
+        <div class="op-btns">
+          <button class="btn btn-op" onclick="demoOp('borrow','op-demo-borrow',2)">① 借出 2</button>
+          <button class="btn btn-secondary btn-op" onclick="demoOp('borrow','op-demo-borrow',2)">② 重复借出</button>
+          <button class="btn btn-success btn-op" onclick="demoOp('return','op-demo-ret1',1)">③ 归还 1</button>
+          <button class="btn btn-success btn-op" onclick="demoOp('return','op-demo-ret2',1)">④ 归还 1</button>
+          <button class="btn btn-secondary btn-op" onclick="demoOp('return','op-demo-ret2',1)">⑤ 重复归还</button>
+        </div>
+        <div id="demoLog" style="margin-top:10px;font-size:12px;color:#606266;line-height:1.9"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">待处理借用申请</div>
+        <table>
+          <thead><tr><th>申请编号</th><th>借用人</th><th>器材 / 盒号</th><th>申请数量</th><th>申请时间</th><th>库存校验</th><th>操作</th></tr></thead>
+          <tbody id="applyBody"></tbody>
+        </table>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">系统自动校验对应盒号、类别可借数；重复操作将被拦截，不重复记账。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">归还核验（支持分次归还）</div>
+        <table>
+          <thead><tr><th>借出编号</th><th>原借用记录</th><th>照片识别建议</th><th>未还数量</th><th>本次实收</th><th>操作</th></tr></thead>
+          <tbody id="returnBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">账实差异对比</div>
+        <table>
+          <thead><tr><th>盒号 / 类别</th><th>上次实盘</th><th>本次实盘</th><th>拍照时点账面</th><th>实盘变化</th><th>账实差异</th></tr></thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">对比基准为拍照时点账面；拍照后发生的借还不回改旧照片比较基准。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">操作流水查询</div>
+        <div class="toolbar">
+          <select id="logType">
+            <option value="">全部类型</option><option>借出</option><option>归还</option><option>更正</option><option>补登</option>
+          </select>
+          <select id="logDiff">
+            <option value="">全部条目</option><option value="yes">仅差异条目</option>
+          </select>
+          <input type="date" id="logStart"> 至 <input type="date" id="logEnd">
+          <button class="btn" onclick="renderLogs()">查询</button>
+          <button class="btn btn-secondary" onclick="resetLogFilter()">重置</button>
+        </div>
+        <table>
+          <thead><tr><th>流水编号</th><th>类型</th><th>器材 / 盒号</th><th>数量变化</th><th>前后余额</th><th>办理人</th><th>拍照时间</th><th>确认时间</th><th>账实差异</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">核实说明与依据</div>
+        <div class="form-item">
+          <label>操作类型</label>
+          <select id="verifyType">
+            <option>正常核实（不改库存）</option>
+            <option>漏记借还补登</option>
+            <option>库存更正</option>
+            <option>补拍照片</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>核实说明 / 依据</label>
+          <textarea id="verifyNote" rows="3" placeholder="填写差异核实说明、凭证依据；补登与更正将通过明确业务操作写入流水"></textarea>
+        </div>
+        <button class="btn" onclick="saveVerify()">保存核实记录</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">清单与导出</div>
+        <div class="toolbar">
+          <button class="btn" id="btnPending" onclick="switchList('pending')">借还台账</button>
+          <button class="btn btn-secondary" id="btnMissing" onclick="switchList('missing')">盘点清单</button>
+          <button class="btn btn-secondary" onclick="exportCSV()">导出当前清单 (CSV)</button>
+        </div>
+        <table>
+          <thead><tr><th>编号</th><th>器材 / 盒号</th><th>数量</th><th>状态说明</th></tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 视图：资料管理 ===== -->
+    <div id="view-material" style="display:none">
+      <div class="card">
+        <div class="card-title">实验室基础信息</div>
+        <div class="row">
+          <div class="form-item"><label>实验室地址</label><input id="labAddr" value="华南理工大学广州国际校区 C2-b305 本科生物理实验室"></div>
+          <div class="form-item"><label>开放时间</label><input id="labTime" value="周一至周五 08:00-17:30"></div>
+          <div class="form-item"><label>联系人</label><input id="labContact" value="王老师"></div>
+        </div>
+        <div class="form-item">
+          <label>实验室守则</label>
+          <textarea id="labRule" rows="3">1. 器材轻拿轻放；2. 借用需登记；3. 归还时保持器材完好；4. 损坏需及时报备。</textarea>
+        </div>
+        <button class="btn" onclick="saveLabInfo()">保存基础信息</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">资料版本管理</div>
+        <div class="toolbar">
+          <button class="btn" onclick="addMaterial()">新增资料</button>
+        </div>
+        <table>
+          <thead><tr><th>资料标题</th><th>来源</th><th>所属章节</th><th>版本</th><th>有效状态</th><th>操作</th></tr></thead>
+          <tbody id="materialBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 视图：题库审核 ===== -->
+    <div id="view-question" style="display:none">
+      <div class="card">
+        <div class="card-title">正式题目审核与发布</div>
+        <table>
+          <thead><tr><th>题目编号</th><th>题干摘要</th><th>器材结构</th><th>题图一致性</th><th>答案唯一性</th><th>解析</th><th>版本</th><th>操作</th></tr></thead>
+          <tbody id="questionBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">即时练习题反馈处理</div>
+        <table>
+          <thead><tr><th>反馈编号</th><th>题目摘要</th><th>用户反馈</th><th>题图来源</th><th>操作</th></tr></thead>
+          <tbody id="feedbackBody"></tbody>
+        </table>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">即时题不计正式成绩；审核通过后可转入正式题库，并关联题目版本。</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ===================== 内置演示数据（mock） ===================== */
+let catalog = [
+  { name: '电流表', alias: '安培表', box: 'A-01', photos: 3, status: 'human' },
+  { name: '电压表', alias: '伏特表', box: 'A-01', photos: 2, status: 'human' },
+  { name: '滑动变阻器', alias: '变阻器', box: 'A-02', photos: 4, status: 'warn' },
+  { name: '单刀开关', alias: '开关', box: 'B-03', photos: 1, status: 'model' }
+];
+
+let recognize = [
+  { name: '电流表', cat: '电学仪表', box: 'A-01', qty: 2, region: '[0.12, 0.21, 0.38, 0.65]', source: 'model', confirmed: false },
+  { name: '电压表', cat: '电学仪表', box: 'A-01', qty: 1, region: '[0.45, 0.18, 0.72, 0.62]', source: 'model', confirmed: false },
+  { name: '导线（误检）', cat: '导线', box: 'B-03', qty: 1, region: '[0.78, 0.30, 0.95, 0.58]', source: 'danger', confirmed: false }
+];
+
+/* 批量上传：逐盒待确认队列（同盒同批次仅保留一份有效结果） */
+let batchUploads = [
+  { box: 'A-02', time: '2026-11-22 09:40', confirmed: false, chosen: 0,
+    candidates: [
+      { name: '滑动变阻器', cat: '电学仪表', qty: 3, region: '[0.10, 0.15, 0.40, 0.70]', note: '模型建议' },
+      { name: '电阻丝', cat: '导线', qty: 1, region: '[0.55, 0.20, 0.80, 0.60]', note: '疑似误检' }
+    ] }
+];
+
+let batches = [
+  { id: 'PK-20261120-01', box: 'A-01', time: '2026-11-20 10:24', count: '电流表 2、电压表 1', owner: 'admin', type: 'first', done: true },
+  { id: 'PK-20261122-02', box: 'A-02', time: '2026-11-22 09:10', count: '变阻器 3、开关 5', owner: '待确认', type: 'first', done: false },
+  { id: 'PK-20261115-01', box: 'B-03', time: '2026-11-15 14:02', count: '开关 6、导线 12', owner: 'admin', type: 'review', done: true }
+];
+
+let applications = [
+  { id: 'APP-001', user: '学生 2024001', item: '电流表 / A-01', qty: 1, time: '2026-11-22 08:42', stock: '可借 2', ok: true },
+  { id: 'APP-002', user: '学生 2024002', item: '滑动变阻器 / A-02', qty: 2, time: '2026-11-22 09:05', stock: '库存不足', ok: false }
+];
+
+let returns = [
+  { id: 'BR-1001', record: '电流表 ×1，学生 2024001', suggest: '识别到电流表 1 件', remain: 1, input: 1 },
+  { id: 'BR-1002', record: '电压表 ×2，学生 2024005', suggest: '识别到电压表 1 件', remain: 1, input: 1 }
+];
+
+let diffs = [
+  { item: 'A-01 电流表', last: 2, now: 1, book: 2, change: -1, tag: 'warn', text: '-1（待核实）' },
+  { item: 'A-01 电压表', last: 1, now: 1, book: 1, change: 0, tag: 'human', text: '一致' },
+  { item: 'A-02 变阻器', last: 3, now: 3, book: 3, change: 0, tag: 'human', text: '一致' }
+];
+
+let logs = [
+  { id: 'LOG-2001', type: '借出', item: '电流表 / A-01', change: '-1', balance: '2 → 1', owner: 'admin', photo: '—', time: '2026-11-22 10:12', diff: true },
+  { id: 'LOG-2002', type: '归还', item: '电压表 / A-01', change: '+1', balance: '0 → 1', owner: 'admin', photo: '2026-11-21 15:30', time: '2026-11-21 15:35', diff: false },
+  { id: 'LOG-2003', type: '更正', item: '开关 / B-03', change: '-1', balance: '6 → 5', owner: 'admin', photo: '2026-11-20 11:02', time: '2026-11-20 11:20', diff: true },
+  { id: 'LOG-2004', type: '补登', item: '导线 / B-03', change: '+2', balance: '10 → 12', owner: 'admin', photo: '2026-11-19 09:40', time: '2026-11-19 10:05', diff: false }
+];
+
+let ledger = [
+  { id: 'BR-1001', kind: '借还台账', item: '电流表 / A-01', qty: 1, note: '未还清', cat: 'pending' },
+  { id: 'BR-1002', kind: '借还台账', item: '电压表 / A-01', qty: 1, note: '部分归还，剩余 1 件', cat: 'pending' },
+  { id: 'DF-001', kind: '盘点清单', item: '电流表 / A-01', qty: 1, note: '实盘 1，账面 2，缺 1 件，待核实', cat: 'missing' }
+];
+
+let materials = [
+  { title: '电流表使用说明', source: '教材', chapter: '电学 · 第一章', version: 'v1.2', status: 'human' },
+  { title: '电压表读数规范', source: '实验室手册', chapter: '电学 · 第二章', version: 'v1.0', status: 'warn' },
+  { title: '变阻器接线方法', source: '教材', chapter: '电学 · 第三章', version: 'v2.0', status: 'model' }
+];
+
+let questions = [
+  { id: 'Q-001', stem: '电流表串联接入电路的作用是？', s1: 'human', s2: 'human', s3: 'human', s4: 'human', version: 'v1.0', published: false },
+  { id: 'Q-002', stem: '滑动变阻器接线柱选择规则？', s1: 'human', s2: 'danger', s3: 'human', s4: 'warn', version: 'v0.9', published: false }
+];
+
+let feedbacks = [
+  { id: 'FB-01', stem: '电压表读数练习', fb: '选项标号有误', source: 'photo' },
+  { id: 'FB-02', stem: '开关结构识别', fb: '题目表述歧义', source: 'gen' }
+];
+
+let currentTab = 'first';
+let currentList = 'pending';
+
+/* ===================== 通用工具 ===================== */
+function toast(msg, type = 'info') {
+  const box = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-item ${type}`;
+  el.innerText = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function scrollToCard(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const tagMap = {
+  human: ['tag-human', '已确认'],
+  model: ['tag-model', '模型建议'],
+  warn: ['tag-warn', '待更新'],
+  danger: ['tag-danger', '异常'],
+  ok: ['tag-human', '一致'],
+  photo: ['tag-human', '实拍照片'],
+  gen: ['tag-model', '生成题图']
+};
+function tagHtml(status) {
+  const [cls, text] = tagMap[status] || ['tag-model', status];
+  return `<span class="tag ${cls}">${text}</span>`;
+}
+
+/* ===================== 登录 / 路由 ===================== */
+function doLogin() {
+  const acc = document.getElementById('loginAccount').value.trim();
+  const pwd = document.getElementById('loginPwd').value;
+  if (acc === 'admin' && pwd === '123456') {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('mainLayout').style.display = 'block';
+    toast('登录成功，角色校验为管理员', 'success');
+    renderAll();
+  } else {
+    toast('账号或密码错误（演示：admin / 123456）', 'error');
+  }
+}
+
+function logout() {
+  document.getElementById('mainLayout').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('loginPwd').value = '';
+  toast('已退出登录', 'success');
+}
+
+const titles = { inventory: '台账与盘点', borrow: '借还与复核', material: '资料管理', question: '题库审核' };
+function switchView(name) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-view="${name}"]`).classList.add('active');
+  document.getElementById('viewTitle').innerText = titles[name];
+  ['inventory','borrow','material','question'].forEach(v => {
+    document.getElementById(`view-${v}`).style.display = v === name ? 'block' : 'none';
+  });
+}
+
+/* ===================== 台账：目录搜索渲染 ===================== */
+function renderCatalog() {
+  const kw = document.getElementById('catalogSearch').value.trim().toLowerCase();
+  const rows = catalog.filter(c =>
+    !kw || c.name.toLowerCase().includes(kw) || c.alias.toLowerCase().includes(kw) || c.box.toLowerCase().includes(kw)
+  );
+  const body = document.getElementById('catalogBody');
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="empty">无匹配器材</td></tr>'; return; }
+  body.innerHTML = rows.map((c, i) => {
+    const idx = catalog.indexOf(c);
+    return `<tr>
+      <td>${c.name}</td><td>${c.alias}</td><td>${c.box}</td><td>${c.photos} 张</td>
+      <td>${tagHtml(c.status)}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="editCatalog(${idx})">编辑</button>
+          ${c.status === 'model' ? `<button class="btn btn-success btn-op" onclick="confirmCatalog(${idx})">确认</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function editCatalog(i) { toast(`演示：编辑「${catalog[i].name}」信息（正式版对接后台保存接口）`, 'info'); }
+function confirmCatalog(i) {
+  catalog[i].status = 'human';
+  renderCatalog();
+  toast(`「${catalog[i].name}」已人工确认`, 'success');
+}
+
+/* ===================== 识别结果 ===================== */
+const CATS = ['电学仪表', '导线', '力学器材', '光学器材', '其他'];
+let recognizeView = 'detail';
+
+function switchRecognizeView(v) {
+  recognizeView = v;
+  document.getElementById('recognizeDetail').style.display = v === 'detail' ? 'block' : 'none';
+  document.getElementById('recognizeGroup').style.display = v === 'group' ? 'block' : 'none';
+  document.getElementById('tabDetail').classList.toggle('active', v === 'detail');
+  document.getElementById('tabGroup').classList.toggle('active', v === 'group');
+}
+
+function renderRecognize() {
+  const body = document.getElementById('recognizeBody');
+  if (!recognize.length) { body.innerHTML = '<tr><td colspan="7" class="empty">暂无识别结果</td></tr>'; return; }
+  body.innerHTML = recognize.map((r, i) => `
+    <tr>
+      <td>${r.name}</td>
+      <td><select id="cat${i}" style="padding:6px">${CATS.map(c => `<option ${c === r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
+      <td>${r.box}</td>
+      <td><input type="number" min="1" id="qty${i}" value="${r.qty}" style="width:70px; padding:6px"></td>
+      <td><input id="region${i}" value="${r.region}" style="width:170px; padding:6px"></td>
+      <td>${tagHtml(r.source)}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="saveRecognize(${i})">保存修改</button>
+          ${!r.confirmed ? `<button class="btn btn-success btn-op" onclick="confirmRecognize(${i})">确认</button>` : '<span class="tag tag-human">已确认</span>'}
+          <button class="btn btn-danger btn-op" onclick="removeRecognize(${i})">删除误检</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function saveRecognize(i) {
+  const r = recognize[i];
+  r.cat = document.getElementById(`cat${i}`).value;
+  const qty = parseInt(document.getElementById(`qty${i}`).value);
+  if (isNaN(qty) || qty < 1) { toast('数量需为不小于 1 的整数', 'error'); return; }
+  r.qty = qty;
+  r.region = document.getElementById(`region${i}`).value.trim() || r.region;
+  r.source = 'human';
+  renderRecognize(); renderRecognizeGroup();
+  toast(`「${r.name}」的类别 / 数量 / 区域已保存`, 'success');
+}
+
+function confirmRecognize(i) {
+  recognize[i].confirmed = true;
+  recognize[i].source = 'human';
+  renderRecognize();
+  toast(`「${recognize[i].name}」识别结果已确认入库`, 'success');
+}
+
+function removeRecognize(i) {
+  const name = recognize[i].name;
+  recognize.splice(i, 1);
+  renderRecognize(); renderRecognizeGroup();
+  toast(`已删除误检：${name}`, 'warn');
+}
+
+function renderRecognizeGroup() {
+  const body = document.getElementById('recognizeGroupBody');
+  const map = {};
+  recognize.forEach(r => {
+    if (!map[r.cat]) map[r.cat] = { qty: 0, names: new Set() };
+    map[r.cat].qty += r.qty; map[r.cat].names.add(r.name);
+  });
+  const keys = Object.keys(map);
+  if (!keys.length) { body.innerHTML = '<tr><td colspan="3" class="empty">暂无分类汇总</td></tr>'; return; }
+  body.innerHTML = keys.map(k => `<tr><td>${k}</td><td>${map[k].qty}</td><td>${[...map[k].names].join('、')}</td></tr>`).join('');
+}
+
+function openPatchForm() { document.getElementById('patchForm').style.display = 'block'; }
+function submitPatch() {
+  const name = document.getElementById('patchName').value.trim();
+  const box = document.getElementById('patchBox').value.trim() || 'A-01';
+  const cat = document.getElementById('patchCat').value;
+  const qty = parseInt(document.getElementById('patchQty').value);
+  const region = document.getElementById('patchRegion').value.trim() || '[0.20, 0.20, 0.60, 0.60]';
+  if (!name) { toast('请填写器材名称', 'warn'); return; }
+  if (isNaN(qty) || qty < 1) { toast('数量需为不小于 1 的整数', 'error'); return; }
+  recognize.push({ name, cat, box, qty, region, source: 'human', confirmed: true });
+  document.getElementById('patchForm').style.display = 'none';
+  document.getElementById('patchName').value = '';
+  document.getElementById('patchRegion').value = '';
+  renderRecognize(); renderRecognizeGroup();
+  toast(`已补录器材「${name}」`, 'success');
+}
+
+function uploadSingle() {
+  const box = document.getElementById('uploadBox').value.trim() || 'A-01';
+  recognize.push({ name: '待识别器材', cat: '待分类', box, qty: 1, region: '[0.20, 0.20, 0.60, 0.60]', source: 'model', confirmed: false });
+  renderRecognize(); renderRecognizeGroup();
+  toast('照片已上传，模型已返回识别结果，待人工确认', 'info');
+}
+
+/* ===================== 批量上传 · 逐盒确认 ===================== */
+function renderBatchUploads() {
+  const body = document.getElementById('batchUploadBody');
+  if (!batchUploads.length) { body.innerHTML = '<div class="empty">暂无待确认的批量上传批次</div>'; return; }
+  body.innerHTML = batchUploads.map((b, bi) => `
+    <div style="border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div><strong>盒号 ${b.box}</strong>　<span style="color:var(--text-sub); font-size:13px;">上传时间 ${b.time}</span></div>
+        ${b.confirmed ? '<span class="tag tag-human">本盒已确认</span>' : '<span class="tag tag-warn">待确认</span>'}
+      </div>
+      <table>
+        <thead><tr><th style="width:40px">选择</th><th>候选器材</th><th>类别</th><th>数量</th><th>区域框</th><th>候选说明</th></tr></thead>
+        <tbody>
+          ${b.candidates.map((c, ci) => `
+            <tr>
+              <td><input type="radio" name="box${bi}" ${b.chosen === ci ? 'checked' : ''} ${b.confirmed ? 'disabled' : ''} onchange="chooseCandidate(${bi},${ci})"></td>
+              <td>${c.name}</td><td>${c.cat}</td><td>${c.qty}</td><td>${c.region}</td><td>${c.note}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      ${!b.confirmed ? `<div style="margin-top:10px"><button class="btn btn-success" onclick="confirmBox(${bi})">确认本盒有效结果</button></div>` : ''}
+    </div>`).join('');
+}
+function chooseCandidate(bi, ci) { batchUploads[bi].chosen = ci; }
+function confirmBox(bi) {
+  const b = batchUploads[bi];
+  const c = b.candidates[b.chosen];
+  b.confirmed = true;
+  recognize.push({ name: c.name, cat: c.cat, box: b.box, qty: c.qty, region: c.region, source: 'human', confirmed: true });
+  renderBatchUploads(); renderRecognize(); renderRecognizeGroup();
+  toast(`盒位 ${b.box} 已确认有效结果：${c.name} ×${c.qty}`, 'success');
+}
+function batchUpload() {
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  batchUploads.push(
+    { box: 'B-03', time: stamp, confirmed: false, chosen: 0,
+      candidates: [
+        { name: '单刀开关', cat: '电学仪表', qty: 5, region: '[0.15, 0.18, 0.42, 0.66]', note: '模型建议' },
+        { name: '导线束', cat: '导线', qty: 3, region: '[0.58, 0.22, 0.86, 0.58]', note: '疑似误检' }
+      ] }
+  );
+  renderBatchUploads();
+  toast('已进入批量上传队列：多盒照片逐图识别完成，请逐盒确认有效结果', 'info');
+}
+
+/* ===================== 盘点批次 ===================== */
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = el.dataset.tab;
+  renderBatches();
+}
+function renderBatches() {
+  const rows = batches.filter(b => b.type === currentTab);
+  const body = document.getElementById('batchBody');
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="empty">暂无盘点记录</td></tr>'; return; }
+  body.innerHTML = rows.map(b => {
+    const idx = batches.indexOf(b);
+    return `<tr>
+      <td>${b.id}</td><td>${b.box}</td><td>${b.time}</td><td>${b.count}</td><td>${b.owner}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="viewBatch('${b.id}')">查看记录</button>
+          ${!b.done ? `<button class="btn btn-success btn-op" onclick="confirmBatch(${idx})">确认盘点</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function viewBatch(id) { toast(`演示：打开盘点批次 ${id} 详情（含原始照片、模型结果、人工确认记录）`, 'info'); }
+function confirmBatch(i) {
+  batches[i].done = true;
+  batches[i].owner = 'admin';
+  renderBatches();
+  toast(`盘点批次 ${batches[i].id} 已确认，库存已复核`, 'success');
+}
+function adoptSlot() { toast('已采纳模型推荐空位，器材存放位置已记录', 'success'); }
+
+/* ===================== 借用申请 ===================== */
+function renderApply() {
+  const body = document.getElementById('applyBody');
+  if (!applications.length) { body.innerHTML = '<tr><td colspan="7" class="empty">暂无待处理申请</td></tr>'; return; }
+  body.innerHTML = applications.map((a, i) => `
+    <tr>
+      <td>${a.id}</td><td>${a.user}</td><td>${a.item}</td><td>${a.qty}</td><td>${a.time}</td>
+      <td>${tagHtml(a.ok ? 'human' : 'danger')}</td>
+      <td>${a.ok
+        ? `<button class="btn btn-success" onclick="approveApply(${i})">确认借出</button>`
+        : `<button class="btn btn-secondary" disabled>无法借出</button>`}
+      </td>
+    </tr>`).join('');
+}
+function approveApply(i) {
+  const a = applications[i];
+  applications.splice(i, 1);
+  renderApply();
+  toast(`申请 ${a.id} 已确认借出，库存扣减并写入流水`, 'success');
+}
+
+/* ===================== 归还核验 ===================== */
+function renderReturn() {
+  const body = document.getElementById('returnBody');
+  body.innerHTML = returns.map((r, i) => `
+    <tr>
+      <td>${r.id}</td><td>${r.record}</td><td>${r.suggest}</td><td>${r.remain}</td>
+      <td><input type="number" min="0" max="${r.remain}" value="${r.input}" id="retInput${i}" style="width:70px; padding:6px"></td>
+      <td><button class="btn btn-success" onclick="confirmReturn(${i})">确认归还</button></td>
+    </tr>`).join('') || '<tr><td colspan="6" class="empty">暂无待归还记录</td></tr>';
+}
+function confirmReturn(i) {
+  const r = returns[i];
+  const val = parseInt(document.getElementById(`retInput${i}`).value);
+  if (isNaN(val) || val < 0) { toast('本次归还数量不能为负数', 'error'); return; }
+  if (val > r.remain) { toast(`本次实收不能超过未还数量（${r.remain}）`, 'error'); return; }
+  if (val === 0) { toast('归还数量为 0，未办理入库', 'warn'); return; }
+  r.remain -= val;
+  r.input = 0;
+  if (r.remain === 0) {
+    returns.splice(i, 1);
+    toast(`借出 ${r.id} 已全部归还完成`, 'success');
+  } else {
+    toast(`分次归还 ${val} 件，剩余未还 ${r.remain} 件`, 'success');
+  }
+  renderReturn();
+}
+
+/* ===================== 差异对比 ===================== */
+function renderDiff() {
+  document.getElementById('diffBody').innerHTML = diffs.map(d => `
+    <tr>
+      <td>${d.item}</td><td>${d.last}</td><td>${d.now}</td><td>${d.book}</td>
+      <td>${d.change > 0 ? '+' : ''}${d.change}</td><td>${tagHtml(d.tag)}</td>
+    </tr>`).join('');
+}
+
+/* ===================== 流水筛选 ===================== */
+function renderLogs() {
+  const type = document.getElementById('logType').value;
+  const diff = document.getElementById('logDiff').value;
+  const start = document.getElementById('logStart').value;
+  const end = document.getElementById('logEnd').value;
+  const rows = logs.filter(l => {
+    if (type && l.type !== type) return false;
+    if (diff === 'yes' && !l.diff) return false;
+    const date = l.time.slice(0, 10);
+    if (start && date < start) return false;
+    if (end && date > end) return false;
+    return true;
+  });
+  const body = document.getElementById('logBody');
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="9" class="empty">无匹配流水</td></tr>'; return; }
+  body.innerHTML = rows.map(l => `
+    <tr>
+      <td>${l.id}</td><td>${l.type}</td><td>${l.item}</td><td>${l.change}</td>
+      <td>${l.balance}</td><td>${l.owner}</td><td>${l.photo}</td><td>${l.time}</td>
+      <td>${l.diff ? '<span class="tag tag-warn">差异条目</span>' : '<span class="tag tag-human">正常</span>'}</td>
+    </tr>`).join('');
+}
+function resetLogFilter() {
+  document.getElementById('logType').value = '';
+  document.getElementById('logDiff').value = '';
+  document.getElementById('logStart').value = '';
+  document.getElementById('logEnd').value = '';
+  renderLogs();
+}
+function saveVerify() {
+  const note = document.getElementById('verifyNote').value.trim();
+  if (!note) { toast('请先填写核实说明 / 依据', 'warn'); return; }
+  toast('核实记录已保存，操作类型与依据已留存', 'success');
+  document.getElementById('verifyNote').value = '';
+}
+
+/* ===================== 清单与导出 ===================== */
+function switchList(type) {
+  currentList = type;
+  document.getElementById('btnPending').className = type === 'pending' ? 'btn' : 'btn btn-secondary';
+  document.getElementById('btnMissing').className = type === 'missing' ? 'btn' : 'btn btn-secondary';
+  renderList();
+}
+function getLedgerRows() {
+  return ledger.filter(r => r.cat === currentList);
+}
+function renderList() {
+  const rows = getLedgerRows();
+  document.getElementById('listBody').innerHTML = rows.length
+    ? rows.map(r => `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.qty}</td><td>${r.note}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">暂无记录</td></tr>';
+}
+function exportCSV() {
+  const rows = getLedgerRows();
+  const head = ['清单类型', '编号', '器材/盒号', '数量', '状态说明'];
+  const body = rows.map(r => [r.kind, r.id, r.item, r.qty, r.note]);
+  const csv = [head, ...body].map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = currentList === 'pending' ? '借还台账.csv' : '盘点清单.csv';
+  a.click();
+  toast(`已按当前视图导出${currentList === 'pending' ? '借还台账' : '盘点清单'}，共 ${rows.length} 条`, 'success');
+}
+
+/* ===================== 资料管理 ===================== */
+function renderMaterials() {
+  document.getElementById('materialBody').innerHTML = materials.map((m, i) => `
+    <tr>
+      <td>${m.title}</td><td>${m.source}</td><td>${m.chapter}</td><td>${m.version}</td>
+      <td>${tagHtml(m.status)}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="editMaterial(${i})">编辑</button>
+          <button class="btn btn-secondary btn-op" onclick="viewVersion(${i})">查看版本</button>
+          <button class="btn btn-secondary btn-op" onclick="addVersion(${i})">新增版本</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function editMaterial(i) { toast(`演示：编辑资料「${materials[i].title}」`, 'info'); }
+function viewVersion(i) { toast(`演示：查看「${materials[i].title}」历史版本记录`, 'info'); }
+function bumpVersion(v) {
+  const m = v.match(/v(\d+)\.(\d+)/);
+  if (!m) return 'v1.0';
+  return `v${m[1]}.${parseInt(m[2]) + 1}`;
+}
+function addMaterial() {
+  materials.push({ title: '新资料（待完善）', source: '管理员上传', chapter: '电学 · 待归类', version: 'v1.0', status: 'model' });
+  renderMaterials();
+  toast('已新增资料，默认版本 v1.0，待补充内容后生效', 'success');
+}
+function addVersion(i) {
+  const m = materials[i];
+  materials.push({ title: m.title, source: m.source, chapter: m.chapter, version: bumpVersion(m.version), status: 'model' });
+  renderMaterials();
+  toast(`已为「${m.title}」新增版本 ${bumpVersion(m.version)}，待审核生效`, 'success');
+}
+function saveLabInfo() { toast('实验室基础信息已保存（正式版写入后台资料版本表）', 'success'); }
+
+/* ===================== 题库审核 ===================== */
+function renderQuestions() {
+  const sTag = v => tagHtml(v);
+  document.getElementById('questionBody').innerHTML = questions.map((q, i) => `
+    <tr>
+      <td>${q.id}</td><td>${q.stem}</td>
+      <td>${sTag(q.s1)}</td><td>${sTag(q.s2)}</td><td>${sTag(q.s3)}</td><td>${sTag(q.s4)}</td>
+      <td>${q.version}</td>
+      <td>${q.published
+        ? '<span class="tag tag-human">已发布</span>'
+        : (q.s2 === 'danger' || q.s4 === 'warn'
+          ? `<button class="btn btn-secondary btn-op" onclick="rejectQuestion(${i})">退回修改</button>`
+          : `<button class="btn btn-success btn-op" onclick="publishQuestion(${i})">发布</button>`)}
+      </td>
+    </tr>`).join('');
+}
+function publishQuestion(i) {
+  questions[i].published = true;
+  renderQuestions();
+  toast(`题目 ${questions[i].id} 已发布，版本 ${questions[i].version}`, 'success');
+}
+function rejectQuestion(i) { toast(`题目 ${questions[i].id} 已退回修改，需修正题图 / 解析后再提交`, 'warn'); }
+function renderFeedbacks() {
+  document.getElementById('feedbackBody').innerHTML = feedbacks.map((f, i) => `
+    <tr>
+      <td>${f.id}</td><td>${f.stem}</td><td>${f.fb}</td>
+      <td>${tagHtml(f.source)}</td>
+      <td>
+        <button class="btn" onclick="transferQuestion(${i})">审核后转入题库</button>
+        <button class="btn btn-secondary" onclick="ignoreFeedback(${i})">忽略反馈</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty">暂无反馈</td></tr>';
+}
+function transferQuestion(i) {
+  const f = feedbacks[i];
+  feedbacks.splice(i, 1);
+  renderFeedbacks();
+  toast(`反馈 ${f.id} 审核通过，已转入正式题库`, 'success');
+}
+function ignoreFeedback(i) {
+  const f = feedbacks[i];
+  feedbacks.splice(i, 1);
+  renderFeedbacks();
+  toast(`反馈 ${f.id} 已忽略`, 'warn');
+}
+
+/* ===================== 汇总渲染 ===================== */
+function refreshStats() {
+  document.getElementById('statTypes').innerText = catalog.length;
+  document.getElementById('statBoxes').innerText = new Set(catalog.map(c => c.box)).size;
+  document.getElementById('statPending').innerText = batches.filter(b => !b.done).length;
+}
+function renderAll() {
+  refreshStats();
+  renderCatalog(); renderRecognize(); renderRecognizeGroup(); renderBatches(); renderApply();
+  renderReturn(); renderDiff(); renderLogs(); renderList();
+  renderMaterials(); renderQuestions(); renderFeedbacks(); renderBatchUploads();
+}
+
+/* ============================================================
+   E 角色增强：后端联调 / SVG 识别框 / 质量检测 / 幂等借还
+   ============================================================ */
+let API_BASE = '';           // 同源 '' 或云端地址
+let LINKED = false;          // 是否已连真后端
+let MODE = 'local';          // local / cloud / mock
+let DET_BOXES = [];          // 当前检测框
+let opLocks = {};            // 操作编号锁：防重复点击
+
+async function api(path, options) {
+  const opt = Object.assign({ headers: { 'Content-Type': 'application/json' } }, options || {});
+  const resp = await fetch(API_BASE + path, opt);
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  return resp.json();
+}
+
+function setLink(on, text) {
+  LINKED = on;
+  document.getElementById('linkDot').className = 'link-dot ' + (on ? 'link-on' : 'link-off');
+  document.getElementById('linkText').textContent = text;
+}
+
+async function checkBackend() {
+  setLink(false, '联调状态：正在检测后端…');
+  if (MODE === 'mock') {
+    setLink(false, '联调状态：本地模拟（不发请求）');
+    document.getElementById('modeHint').textContent = '离线可演示全部交互，数据为内置样例';
+    return;
+  }
+  if (MODE === 'cloud') {
+    API_BASE = (window.QYSG_CONFIG && window.QYSG_CONFIG.cloud_base) || '';
+    document.getElementById('modeHint').textContent = '云端地址：' + (API_BASE || '未配置，回退同源');
+  } else {
+    API_BASE = '';
+  }
+  try {
+    const h = await api('/api/health');
+    if (h.ok) {
+      const st = await api('/api/state');
+      // 用后端数据刷新台账/识别/盘点/库存显示
+      catalog = st.catalog.map(c => ({ name: c.name, alias: c.alias, box: c.box, photos: c.photos, status: c.status }));
+      recognize = st.recognition.map(r => ({ name: r.name, cat: r.cat, box: r.box, qty: r.qty,
+        region: r.region, source: r.source, confirmed: !!r.confirmed }));
+      batches = st.batches.map(b => ({ id: b.id, box: b.box, time: b.time, count: b.count,
+        owner: b.owner, type: b.type, done: !!b.done }));
+      setLink(true, '联调状态：已连接后端（' + (h.db || 'db') + '）');
+      document.getElementById('modeHint').textContent = '测试库与正式库分离，操作可重试不重复记账';
+      renderAll(); refreshDemoStock();
+    } else {
+      setLink(false, '联调状态：后端返回异常，已回退本地模拟');
+    }
+  } catch (e) {
+    setLink(false, '联调状态：后端不可达，已回退本地模拟（' + e.message + '）');
+    document.getElementById('modeHint').textContent = '请先运行 python server.py，或切到「本地模拟」';
+  }
+}
+
+function setMode(v) {
+  MODE = v;
+  checkBackend();
+}
+
+async function resetStock() {
+  if (!LINKED) { toast('本地模拟模式下无需重置（数据不写入后端）', 'info'); return; }
+  try {
+    const r = await api('/api/stock/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    toast(r.message, 'success');
+    checkBackend();
+  } catch (e) { toast('重置失败：' + e.message, 'error'); }
+}
+
+/* ---------- E3：验收演示 + 幂等借还 ---------- */
+async function refreshDemoStock() {
+  if (!LINKED) return;
+  try {
+    const st = await api('/api/state');
+    const row = st.stock.find(s => s.item === '电流表' && s.box === 'A-01');
+    document.getElementById('demoStock').textContent = row ? row.qty : '?';
+  } catch (e) {}
+}
+
+async function demoOp(kind, opId, qty) {
+  const log = document.getElementById('demoLog');
+  const btn = event && event.target;
+  if (btn) btn.disabled = true;
+  const line = document.createElement('div');
+  log.appendChild(line);
+  line.textContent = '⏳ 提交中…（操作编号 ' + opId + '）';
+  try {
+    let r;
+    if (LINKED) {
+      const path = kind === 'borrow' ? '/api/borrow' : '/api/return';
+      r = await api(path, { method: 'POST', body: JSON.stringify({
+        op_id: opId, user: '演示学生', item: '电流表', box: 'A-01', qty: qty, record_id: 'BR-A01' }) });
+    } else {
+      // 本地模拟幂等：用 opLocks 记住已处理编号
+      if (opLocks[opId]) r = { ok: true, duplicate: true, balance_after: opLocks[opId], message: '本地模拟：该编号已处理，库存不变' };
+      else {
+        const cur = parseInt(document.getElementById('demoStock').textContent);
+        const after = kind === 'borrow' ? cur - qty : cur + qty;
+        opLocks[opId] = after;
+        document.getElementById('demoStock').textContent = after;
+        r = { ok: true, duplicate: false, balance_after: after, message: '本地模拟：库存 ' + cur + ' → ' + after };
+      }
+    }
+    line.textContent = (r.duplicate ? '⛔ 幂等拦截' : '✅ ' + (kind === 'borrow' ? '借出' : '归还')) +
+      '｜' + r.message + '｜库存 ' + r.balance_after + ' 件｜' +
+      '<span class="op-id">' + opId + '</span>';
+    line.innerHTML = line.textContent;
+    toast(r.message, r.duplicate ? 'warn' : 'success');
+    refreshDemoStock();
+  } catch (e) {
+    line.textContent = '❌ 失败：' + e.message + '（可重试，沿用同一操作编号 ' + opId + '）';
+    toast('网络异常，请重试（编号不变，不会重复扣库存）', 'error');
+  } finally {
+    if (btn) setTimeout(() => btn.disabled = false, 600);
+  }
+}
+
+/* 覆盖原 approveApply：带操作编号 + 防重复 + 后端联动 */
+function approveApply(i) {
+  const a = applications[i];
+  const opId = (crypto.randomUUID ? crypto.randomUUID() : ('op-' + Date.now() + '-' + Math.random()));
+  if (opLocks[opId]) return;
+  if (LINKED) {
+    demoOp('borrow', opId, a.qty);
+    applications.splice(i, 1); renderApply();
+    toast('申请 ' + a.id + ' 已提交后台核验（编号 ' + opId.slice(0, 8) + '…）', 'success');
+  } else {
+    applications.splice(i, 1); renderApply();
+    toast('申请 ' + a.id + ' 已确认借出（本地模拟，编号 ' + opId.slice(0, 8) + '…）', 'success');
+  }
+}
+
+/* 覆盖原 confirmReturn：分次归还，每次换新编号；重复提交同编号幂等 */
+function confirmReturn(i) {
+  const r = returns[i];
+  const val = parseInt(document.getElementById(`retInput${i}`).value);
+  if (isNaN(val) || val < 0) { toast('本次归还数量不能为负数', 'error'); return; }
+  if (val > r.remain) { toast(`本次实收不能超过未还数量（${r.remain}）`, 'error'); return; }
+  if (val === 0) { toast('归还数量为 0，未办理入库', 'warn'); return; }
+  const opId = (crypto.randomUUID ? crypto.randomUUID() : ('op-' + Date.now() + '-' + Math.random()));
+  if (LINKED) demoOp('return', opId, val);
+  r.remain -= val; r.input = 0;
+  if (r.remain === 0) { returns.splice(i, 1); toast('借出 ' + r.id + ' 已全部归还完成', 'success'); }
+  else toast(`分次归还 ${val} 件，剩余未还 ${r.remain} 件`, 'success');
+  renderReturn();
+}
+
+/* ---------- E1：SVG 识别框叠加交互 ---------- */
+function renderDetBoxes(boxes) {
+  DET_BOXES = boxes || [];
+  const g = document.getElementById('detBoxes');
+  const legend = document.getElementById('detLegend');
+  g.innerHTML = ''; legend.innerHTML = '';
+  DET_BOXES.forEach(b => {
+    const [x1, y1, x2, y2] = b.region;
+    const W = 800, H = 600;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x1 * W); rect.setAttribute('y', y1 * H);
+    rect.setAttribute('width', (x2 - x1) * W); rect.setAttribute('height', (y2 - y1) * H);
+    rect.setAttribute('rx', '4'); rect.setAttribute('class', 'det-box' + (b.conflict ? ' conflict' : ''));
+    rect.setAttribute('id', 'box' + b.id);
+    rect.addEventListener('click', (ev) => showCandidate(ev, b));
+    g.appendChild(rect);
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', x1 * W + 4); label.setAttribute('y', y1 * H - 6);
+    label.setAttribute('class', 'det-label'); label.textContent = b.name + (b.conflict ? ' ⚠' : '');
+    g.appendChild(label);
+    legend.innerHTML += '<span class="legend-item" onclick="highlightBox(' + b.id + ')">' +
+      '<span class="sw" style="background:' + (b.conflict ? '#e6a23c' : '#5b9bff') + '"></span>' +
+      b.name + (b.conflict ? '（冲突·优先复核）' : '') + '</span>';
+  });
+  if (DET_BOXES.some(b => b.conflict)) toast('检测到 1 处名称冲突：错误名称碰巧也在目录里，已优先标记', 'warn');
+}
+function highlightBox(id) {
+  document.querySelectorAll('.det-box').forEach(r => r.classList.remove('hl'));
+  const el = document.getElementById('box' + id);
+  if (el) el.classList.add('hl');
+}
+function showCandidate(ev, b) {
+  highlightBox(b.id);
+  const pop = document.getElementById('candPop');
+  const stage = document.getElementById('photoStage').getBoundingClientRect();
+  const x = ev.clientX - stage.left + 10, y = ev.clientY - stage.top + 10;
+  pop.style.left = Math.min(x, stage.width - 200) + 'px';
+  pop.style.top = y + 'px';
+  pop.innerHTML = '<b>' + b.name + '</b>（' + b.cat + '）<br>原始判断：模型建议<br>' +
+    (b.conflict ? '候选：' + (b.candidates || []).join(' / ') + '<br><span style="color:#a86a1e">' + (b.reason || '') + '</span>' : '无冲突') +
+    '<br><button class="btn btn-success" style="margin-top:6px;padding:4px 10px" onclick="toast(\'已确认并保留原始判断\',\'success\');document.getElementById(\'candPop\').style.display=\'none\'">采纳/改名</button>';
+  pop.style.display = 'block';
+}
+async function runVision() {
+  try {
+    let boxes;
+    if (LINKED) {
+      const r = await api('/api/vision/recognize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      boxes = r.boxes;
+      toast('识图返回 ' + boxes.length + ' 个框，耗时 ' + r.cost_ms + 'ms', 'info');
+    } else {
+      boxes = [
+        { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
+        { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
+        { id: 3, name: '导线', cat: '导线', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
+          candidates: ['导线', '电阻'], reason: '名称碰巧也在目录里，需核对参考图' },
+      ];
+      toast('本地模拟：返回 ' + boxes.length + ' 个框', 'info');
+    }
+    renderDetBoxes(boxes);
+    document.getElementById('candPop').style.display = 'none';
+  } catch (e) { toast('识图失败：' + e.message, 'error'); }
+}
+
+/* ---------- E2：上传前模糊 / 过暗 / 反光检测（真实算法 + 模拟图像） ---------- */
+function luminanceStats() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 120;
+  const x = c.getContext('2d');
+  x.fillStyle = '#b8b8b8'; x.fillRect(0, 0, 160, 120);
+  x.fillStyle = '#3a4a5a'; x.fillRect(20, 20, 40, 70); x.fillRect(82, 15, 35, 62);
+  x.fillStyle = '#e8e8e8'; x.fillRect(120, 40, 25, 40);
+  const img = x.getImageData(0, 0, 160, 120), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 24; d[i] += n; d[i+1] += n; d[i+2] += n; }
+  x.putImageData(img, 0, 0);
+  const g = x.getImageData(0, 0, 160, 120).data, W = 160, H = 120;
+  const gray = (px, py) => { const i = (py * W + px) * 4; return (g[i] * 299 + g[i+1] * 587 + g[i+2] * 114) / 1000; };
+  let dark = 0, bright = 0, tot = 0, lapSq = 0;
+  for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
+    const v = gray(px, py); tot++;
+    if (v < 40) dark++; if (v > 220) bright++;
+    const lap = 4 * v - gray(px-1, py) - gray(px+1, py) - gray(px, py-1) - gray(px, py+1);
+    lapSq += lap * lap;
+  }
+  return { dark: dark / tot, bright: bright / tot, sharp: lapSq / tot };
+}
+function runQualityCheck() {
+  const s = luminanceStats();
+  const tips = [];
+  if (s.dark > 0.12) tips.push('画面偏暗（' + (s.dark * 100).toFixed(0) + '% 像素），建议补光或重拍');
+  if (s.bright > 0.12) tips.push('存在反光/过曝（' + (s.bright * 100).toFixed(0) + '% 像素），建议调整角度');
+  if (s.sharp < 200) tips.push('画面偏模糊（清晰度 ' + s.sharp.toFixed(0) + '），建议重拍');
+  const el = document.getElementById('qualityResult');
+  if (tips.length) {
+    el.innerHTML = '<div class="quality-tip q-warn">⚠ ' + tips.join('；') + '。<b>提醒可跳过</b>，仍可继续识别。</div>';
+    toast('质检提示：' + tips[0], 'warn');
+  } else {
+    el.innerHTML = '<div class="quality-tip q-ok">✅ 图片清晰、亮度正常（清晰度 ' + s.sharp.toFixed(0) + '），可继续识别。</div>';
+    toast('图片质量检查通过', 'success');
+  }
+}
+
+/* ---------- 启动：检测后端 + 初始化识别框 ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  checkBackend();
+  renderDetBoxes([
+    { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
+    { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
+    { id: 3, name: '导线', cat: '导线', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
+      candidates: ['导线', '电阻'], reason: '名称碰巧也在目录里，需核对参考图' },
+  ]);
+});
+</script>
+</body>
+</html>
