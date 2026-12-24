@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>器有所归 - 管理员网页原型</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+:root { --primary: #2563eb; --bg: #f5f7fa; --card: #fff; --border: #e4e7ed; --text: #303133; --text-sub: #606775; --success: #67c23a; --warning: #e6a23c; --danger: #f56c6c; }
+body { background: var(--bg); color: var(--text); }
+
+/* 登录页 */
+.login-wrap { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); }
+.login-card { background: #fff; padding: 40px; border-radius: 12px; width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,.15); }
+.login-card h2 { text-align: center; margin-bottom: 28px; color: var(--primary); }
+.form-item { margin-bottom: 20px; }
+.form-item label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-sub); }
+.form-item input, .form-item select, .form-item textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; outline: none; }
+.form-item input:focus { border-color: var(--primary); }
+.btn { padding: 10px 18px; border: none; border-radius: 6px; background: var(--primary); color: #fff; cursor: pointer; font-size: 14px; }
+.btn:hover { opacity: .9; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-secondary { background: #f0f2f5; color: var(--text); }
+.btn-danger { background: var(--danger); }
+.btn-success { background: var(--success); }
+.login-tip { margin-top: 16px; font-size: 12px; color: var(--text-sub); text-align: center; }
+.op-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-op { width: 96px; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+html[lang="en"] .btn-op { width: auto; min-width: min(96px, 100%); white-space: normal; }
+html[lang="en"] .sidebar { overflow-y: auto; }
+
+/* 主布局 */
+.main-layout { display: none; min-height: 100vh; }
+.sidebar { width: 220px; background: #1e293b; color: #fff; padding: 20px 0; position: fixed; top: 0; left: 0; bottom: 0; }
+.sidebar .logo { padding: 0 20px 24px; font-size: 18px; font-weight: 700; border-bottom: 1px solid #334155; }
+.nav-item { padding: 14px 20px; cursor: pointer; font-size: 14px; color: #cbd5e1; }
+.nav-item.active, .nav-item:hover { background: var(--primary); color: #fff; }
+.content { margin-left: 220px; padding: 24px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.topbar h1 { font-size: 20px; }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.admin-info { font-size: 14px; color: var(--text-sub); }
+.btn-logout { padding: 8px 14px; font-size: 13px; background: #f0f2f5; color: var(--text); }
+
+/* 卡片与表格 */
+.card { background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--text-sub); font-weight: 500; background: #fafafa; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+.tag-model { background: #ecf5ff; color: var(--primary); }
+.tag-human { background: #f0f9eb; color: var(--success); }
+.tag-warn { background: #fdf6ec; color: var(--warning); }
+.tag-danger { background: #fef0f0; color: var(--danger); }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.row > .card { flex: 1; min-width: 300px; }
+.stat-card { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.1); }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab { padding: 8px 16px; border-radius: 6px; cursor: pointer; background: #f0f2f5; font-size: 14px; }
+.tab.active { background: var(--primary); color: #fff; }
+.stat-num { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+.toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.toolbar input, .toolbar select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+#stockPanel details { margin-top: 16px; }
+#stockPanel summary { cursor: pointer; }
+#stockOptions form, #countHistory table { margin-top: 12px; }
+#borrowCart, #returnCart { list-style: none; margin-bottom: 12px; }
+#borrowCart li, #returnCart li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.empty { text-align: center; color: var(--text-sub); padding: 30px 0; }
+
+/* Toast 提示 */
+#toast { position: fixed; top: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+.toast-item { padding: 12px 18px; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.12); font-size: 14px; border-left: 4px solid var(--primary); animation: slideIn .25s ease; }
+.toast-item.success { border-left-color: var(--success); }
+.toast-item.error { border-left-color: var(--danger); }
+.toast-item.warn { border-left-color: var(--warning); }
+@keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+.live-photo { position: relative; display: inline-block; max-width: 100%; }
+.live-photo img { display: block; max-width: 100%; max-height: 480px; }
+.live-overlay { position: absolute; inset: 0; pointer-events: none; }
+.live-box { position: absolute; border: 2px solid #38bdf8; color: white;
+  background: #07598538; font-size: 12px; font-weight: bold; text-shadow: 0 1px 3px #000; }
+.live-box.pending { border-color: #fbbf24; }
+#liveInventory td input[type=number] { width: 85px; }
+.web-login-actions, .web-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.web-login-actions { flex-direction: column; }
+.web-login-actions .btn { width: 100%; }
+.web-nav { display: block; width: 100%; text-align: left; background: transparent; border: 0; }
+.web-nav[hidden], .card[hidden] { display: none; }
+.web-panel { max-width: 900px; }
+.web-panel textarea { resize: vertical; min-height: 72px; }
+.web-panel :is(input, select, textarea):focus-visible, .web-nav:focus-visible, .web-login-actions .btn:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 3px;
+}
+.web-note, .web-status { color: #546175; font-size: 14px; line-height: 1.6; }
+.web-note { margin-bottom: 14px; }
+.web-status[data-error="true"] { color: #b42318; }
+.web-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.web-log { margin: 16px 0; max-height: 52vh; overflow: auto; }
+.web-log article { border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.web-log article[data-side="user"] { background: #eef4ff; }
+.web-log article p, .web-result { white-space: pre-wrap; overflow-wrap: anywhere; }
+.handbook-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.handbook-header h3 { margin: 0; font-size: 1.05rem; }
+.handbook-header p { margin: 4px 0 0; color: #475569; }
+.handbook-header a { color: #3448bf; text-underline-offset: .18em; }
+.material-handbook { padding: 16px 0; border-block: 1px solid var(--border); margin-bottom: 20px; }
+.material-handbook details { margin-top: 12px; }
+.material-handbook summary { cursor: pointer; width: fit-content; }
+.material-table-scroll { overflow-x: auto; }
+#practiceImageProgress { display: block; width: min(100%, 23rem); height: .65rem; margin: 6px 0 16px; accent-color: #285e57; }
+#practiceImageProgress[hidden] { display: none; }
+#practiceForm { margin-top: 16px; }
+#practiceResult { margin-top: 12px; }
+#practiceTopic { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); background: var(--card); }
+.assistant-tools { border-bottom: 1px solid var(--border); margin-bottom: 18px; padding-bottom: 16px; }
+.assistant-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.assistant-tools input { padding: 8px; border: 1px solid var(--border); border-radius: 6px; min-width: 0; }
+.assistant-tool-result { display: grid; gap: 10px; margin-top: 12px; }
+.assistant-tool-result article { padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.assistant-tool-result article p { margin: 5px 0 8px; overflow-wrap: anywhere; }
+.chat-panel { display: flex; flex-direction: column; min-height: min(660px, 78vh); }
+.chat-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.chat-heading h2 { font-size: 16px; }
+.chat-heading p { margin: 3px 0 0; font-size: 13px; color: #546175; }
+.chat-panel .web-log { flex: 1; min-height: 200px; max-height: min(440px, 52vh); padding: 4px 3px; }
+.chat-panel .web-log article { width: fit-content; max-width: min(84%, 670px); padding: 10px 13px;
+  border-radius: 14px; margin-bottom: 12px; background: #f5f7fb; }
+.chat-panel .web-log article[data-side="user"] { margin-left: auto; background: #eaf1ff; border-color: #d5e3ff; }
+.chat-panel .web-log article strong { font-size: 12px; color: #546175; }
+.chat-panel .web-log article p { margin-top: 3px; line-height: 1.55; }
+.chat-source { margin-top: 8px; color: #3f4c60; font-size: 13px; }
+.chat-source summary { cursor: pointer; color: #2454a5; }
+.chat-borrow { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); }
+.chat-borrow .web-actions { margin-top: 8px; }
+.chat-empty { padding: 16px 2px; }
+.chat-empty h3 { margin-bottom: 6px; font-size: 17px; }
+.chat-empty .web-actions { margin-top: 14px; }
+.chat-tools { margin: 0 0 12px; }
+.chat-tools summary { color: #2454a5; cursor: pointer; font-size: 14px; width: fit-content; }
+.chat-tools .assistant-tools { margin: 10px 0 0; max-height: 220px; overflow: auto; }
+.chat-compose { border-top: 1px solid var(--border); padding-top: 12px; }
+.chat-compose .form-item { margin-bottom: 9px; }
+.chat-compose textarea { min-height: 56px; }
+.chat-compose label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chat-compose .web-actions { justify-content: space-between; }
+.chat-attachment { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+.chat-attachment[hidden] { display: none; }
+.chat-attachment img, .chat-photo { max-width: min(100%, 220px); max-height: 150px; display: block; object-fit: contain;
+  border-radius: 8px; }
+.chat-attachment img { max-width: 64px; max-height: 52px; }
+.chat-photo { margin-top: 8px; }
+.chat-send-controls { display: flex; gap: 8px; align-items: center; }
+.chat-presets { display: flex; flex-wrap: wrap; gap: 6px; border: 0; margin-bottom: 9px; }
+.chat-presets button { padding: 6px 10px; font-size: 13px; }
+.chat-presets button[aria-pressed="true"] { background: #e8efff; color: #1e40af; }
+.web-log article p { margin-top: 6px; }
+.web-log article small { display: block; margin-top: 8px; color: #546175; }
+.web-image { display: block; max-width: 100%; max-height: 400px; margin: 12px 0; object-fit: contain; }
+.web-image[hidden] { display: none; }
+.web-options { display: grid; gap: 8px; margin: 12px 0; border: 0; }
+.web-options label { display: flex; align-items: start; gap: 8px; }
+.web-options input { margin-top: 4px; }
+.web-options .choice-image { width: min(100%, 220px); border-radius: 8px; }
+#view-assistant .chat-panel, #liveQuestionPanel {
+  max-width: 1120px;
+  overflow: hidden;
+  border: 1px solid #d7e2e5;
+  padding: 0;
+}
+#view-assistant .chat-heading, .author-heading {
+  background: #112f3b;
+  color: #f6fcfa;
+  padding: 22px 26px;
+  border: 0;
+}
+#view-assistant .chat-heading h2, .author-heading h2 {
+  font-size: 23px;
+  font-weight: 680;
+  line-height: 1.3;
+  margin: 0;
+}
+#view-assistant .chat-heading p, .author-heading p {
+  color: #c2dcd9;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 5px 0 0;
+}
+#view-assistant .chat-heading button {
+  border: 1px solid #6e9a9f;
+  background: transparent;
+  color: #effaf7;
+  flex: none;
+}
+#view-assistant .chat-heading button:hover { background: #214b57; }
+#view-assistant .web-log {
+  margin: 0;
+  padding: 20px 26px;
+  background: #f2f7f6;
+  min-height: 240px;
+}
+#view-assistant .web-log article { background: #fff; border-color: #d8e5e5; padding: 12px 16px; }
+#view-assistant .web-log article[data-side="user"] { background: #dcedea; border-color: #b8d6ce; }
+#view-assistant .web-log article[data-mode="general_advice"] { background: #fff6e4; border-color: #e9d4a7; }
+#view-assistant .web-log article[data-mode="general_advice"] strong { color: #795015; }
+#view-assistant .chat-tools { margin: 0; padding: 13px 26px; background: #f2f7f6; }
+#view-assistant .chat-tools summary { color: #1c5f60; }
+#view-assistant .chat-compose { padding: 16px 26px; }
+#view-assistant .chat-compose textarea { min-height: 72px; border-color: #bed6d1; }
+#view-assistant .chat-presets button[aria-pressed="true"] {
+  background: #dcedea;
+  color: #165958;
+}
+#view-assistant #assistantForm button[type="submit"], #liveQuestionPanel #aiQuestionSubmit {
+  background: #1b625c;
+  color: #fff;
+}
+#view-assistant #assistantForm button[type="submit"]:not(:disabled):hover,
+#liveQuestionPanel #aiQuestionSubmit:not(:disabled):hover { background: #134e4a; }
+.author-body { padding: 22px 26px 26px; }
+.author-settings, .author-manual {
+  border: 1px solid #d7e2e5;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.author-settings { background: #f2f7f6; }
+.author-settings summary, .author-manual summary { cursor: pointer; font-weight: 650; color: #194b52; }
+.author-settings[open] summary, .author-manual[open] summary { margin-bottom: 12px; }
+.author-settings form { margin-top: 12px; }
+.author-settings .web-form-grid { column-gap: 16px; row-gap: 0; }
+.author-progress { margin: 14px 0 0; }
+.author-progress ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0;
+}
+.author-progress ol[hidden] { display: none; }
+.author-progress li {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #e4edeb;
+  color: #405e61;
+  font-size: 13px;
+}
+.author-progress li[aria-current="step"] { background: #1b625c; color: #fff; }
+.author-progress .web-status { min-height: 22px; margin-top: 8px; }
+#aiDraftPreview { background: #f2f7f6; border: 1px solid #d7e2e5; border-radius: 10px; padding: 16px; }
+@media (max-width: 650px) {
+  #view-assistant .chat-heading, .author-heading, .author-body,
+  #view-assistant .web-log, #view-assistant .chat-tools, #view-assistant .chat-compose { padding-inline: 14px; }
+  .author-progress li { padding-inline: 6px; }
+}
+@media (max-width: 650px) {
+  .login-card { width: min(380px, calc(100% - 32px)); padding: 24px; }
+  .sidebar { position: static; width: auto; display: flex; flex-wrap: wrap; padding: 8px; }
+  .sidebar .logo { width: 100%; padding: 8px 12px; }
+  .sidebar .nav-item { width: auto; padding: 10px 12px; }
+  .content { margin-left: 0; padding: 14px; }
+  .topbar { align-items: start; gap: 10px; }
+  .topbar-right { flex-wrap: wrap; gap: 8px; }
+  .web-form-grid { grid-template-columns: 1fr; }
+  .chat-panel { min-height: calc(100dvh - 190px); padding: 14px; }
+  .chat-panel .web-log { min-height: 120px; max-height: 34dvh; }
+  #view-student-borrow .card { padding: 16px; }
+  #view-student-borrow .toolbar, #studentBorrowSearch { display: grid; gap: 10px; }
+  #view-student-borrow label, #view-student-borrow input, #view-student-borrow select { min-width: 0; }
+  #view-student-borrow input:not([hidden]), #view-student-borrow select {
+    width: 100%; min-height: 44px; font-size: 16px;
+  }
+  #view-student-borrow .btn { min-height: 44px; }
+  #view-student-borrow .assistant-tool-result form { display: grid; gap: 10px; }
+  #view-student-borrow form label { display: grid; gap: 4px; }
+  #studentBorrowShortcuts { position: sticky; top: 0; z-index: 2; gap: 8px; background: var(--bg); padding-block: 8px; }
+  #studentBorrowShortcuts button { font-size: 14px; }
+  #view-student-borrow section, #view-student-borrow h2 { scroll-margin-top: 126px; }
+  #liveBorrow .borrow-table-scroll { overflow-x: auto; }
+  #liveBorrow .borrow-action-table,
+  #liveBorrow .borrow-action-table tbody { display: block; }
+  #liveBorrow .borrow-action-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #liveBorrow .borrow-action-table tr { display: block; padding-block: 8px; border-bottom: 1px solid var(--border); }
+  #liveBorrow .borrow-action-table td { display: grid; grid-template-columns: minmax(82px, 1fr) minmax(0, 2fr); align-items: center; gap: 8px; padding: 5px 0; border: 0; overflow-wrap: anywhere; }
+  #liveBorrow .borrow-action-table td[data-column]::before { content: attr(data-column); color: var(--text-sub); }
+  #liveBorrow .borrow-action-table td.empty { display: block; }
+  #liveBorrow .borrow-action-table :is(input, select, button) { min-height: 42px; max-width: 100%; }
+  #liveBorrow .borrow-action-table .op-btns { grid-column: 2; }
+  #boxQrImage { max-width: 100%; height: auto; }
+}
+#borrowCameraButton { display: none; }
+@media (pointer: coarse), (max-width: 650px) {
+  #borrowCameraButton { display: inline-block; }
+}
+#boxQrLink { overflow-wrap: anywhere; }
+#boxQrPrintSheet { display: none; }
+@media print {
+  body.print-box-qr { background: white; color: black; }
+  body.print-box-qr > :not(#boxQrPrintSheet) { display: none !important; }
+  body.print-box-qr > #boxQrPrintSheet {
+    display: block; width: 57mm; margin: 8mm; padding: 4mm; border: 1px solid black;
+    text-align: center; break-inside: avoid;
+  }
+  #boxQrPrintSheet strong { display: block; font-size: 14pt; overflow-wrap: anywhere; }
+  #boxQrPrintSheet img { display: block; width: 45mm; height: 45mm; margin: 2mm auto 0; }
+}
+#studentBorrowShortcuts [hidden] { display: none; }
+#studentBorrowShortcuts ~ section { scroll-margin-top: 110px; }
+#inboxRows p { margin-block: 6px; }
+#returnPhotoImage { display: block; max-width: 100%; max-height: 70vh; margin: auto; object-fit: contain; }
+</style>
+<style>
+  .account-dialog { position: fixed; inset: 0; margin: auto; width: min(480px, calc(100% - 24px));
+    height: fit-content; max-height: calc(100% - 24px); max-height: calc(100dvh - 24px); padding: 24px;
+    border: 1px solid var(--border); border-radius: 12px; overflow: auto; color: var(--text); }
+  .account-dialog::backdrop { background: rgb(15 23 42 / 48%); }
+  .account-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .account-head h2 { font-size: 20px; line-height: 1.35; }
+  .account-dialog p:not(:empty), #forgotPassword p { color: var(--text-sub); font-size: 14px; line-height: 1.55; margin-bottom: 12px; }
+  .account-dialog .web-status[data-error="true"] { color: #a12619; }
+  .account-dialog .form-item { margin-bottom: 14px; }
+  #borrowPhotoEditDialog :is(input, select, button) { min-height: 44px; }
+  #borrowPhotoEditDialog :is(input, select) { font-size: 16px; }
+  .account-close, .password-visibility { width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--text-sub); cursor: pointer; }
+  .account-close { position: relative; flex: 0 0 44px; margin: -8px -8px -8px 0; }
+  .account-close::before, .account-close::after { content: ""; position: absolute; top: calc(50% - 1px); left: 14px; width: 16px; height: 2px; background: currentColor; transform: rotate(45deg); }
+  .account-close::after { transform: rotate(-45deg); }
+  .account-close:hover, .password-visibility:hover { background: var(--bg); color: var(--text); }
+  .account-close:focus-visible, .password-visibility:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .password-field { position: relative; }
+  .password-field input { padding-right: 48px; min-height: 44px; }
+  .password-visibility { position: absolute; top: 50%; right: 0; transform: translateY(-50%); display: grid; place-items: center; }
+  .password-visibility svg { width: 19px; height: 19px; }
+  .password-visibility .eye-slash { visibility: hidden; }
+  .password-visibility[aria-pressed="true"] .eye-slash { visibility: visible; }
+  .account-recovery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .account-code-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; }
+  .account-code-field .btn { min-height: 44px; }
+  .student-accounts-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .student-accounts-layout .card { min-width: 0; }
+  .student-accounts-layout form.web-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+  .student-accounts-layout form label { grid-column: 1 / -1; }
+  .student-accounts-layout form input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+  .student-account-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .student-account-picker button { overflow-wrap: anywhere; max-width: 100%; }
+  .student-account-notice { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .student-account-notice:last-child { border-bottom: 0; }
+  .student-account-notice p { overflow-wrap: anywhere; margin-bottom: 6px; line-height: 1.5; }
+  @media (max-width: 820px) {
+    .student-accounts-layout { grid-template-columns: minmax(0, 1fr); }
+    .topbar[data-view="student-accounts"] { display: grid; gap: 8px; }
+    .topbar[data-view="student-accounts"] .topbar-right { justify-content: flex-start; }
+  }
+
+/* ===== E 角色演示增强（独立 e 前缀，不影响完整版样式） ===== */
+.e-link-bar { display:flex; align-items:center; gap:10px; padding:9px 16px; background:#eef2ff; border-bottom:1px solid #dbe3ff; font-size:13px; flex-wrap:wrap; margin:-24px -24px 20px; border-radius:0 0 8px 8px; }
+.e-link-dot { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:6px; }
+.e-link-on { background:var(--success); } .e-link-off { background:var(--warning); }
+.e-mode-sel { padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; background:#fff; }
+.e-photo-stage { position:relative; width:100%; max-width:560px; aspect-ratio:4/3; background:#37474f; border-radius:8px; overflow:hidden; margin:12px 0; }
+.e-photo-stage svg { position:absolute; inset:0; width:100%; height:100%; }
+.e-det-box { fill:rgba(37,99,235,.10); stroke:#5b9bff; stroke-width:2.5; cursor:pointer; transition:fill .15s, stroke .15s; }
+.e-det-box:hover, .e-det-box.hl { fill:rgba(37,99,235,.30); stroke:#f56c6c; stroke-width:4; }
+.e-det-box.conflict { stroke:#e6a23c; stroke-dasharray:6 4; }
+.e-det-label { font-size:13px; fill:#fff; paint-order:stroke; stroke:#12232e; stroke-width:3px; font-weight:600; }
+.e-quality-tip { padding:10px 14px; border-radius:8px; font-size:13px; margin:8px 0; line-height:1.7; }
+.e-q-ok { background:#f0f9eb; color:#1f6f4b; } .e-q-warn { background:#fdf6ec; color:#a86a1e; }
+.e-op-id { font-family:Consolas,monospace; font-size:11px; color:#909399; }
+.e-legend-item { display:inline-flex; align-items:center; gap:6px; margin:4px 12px 4px 0; cursor:pointer; font-size:13px; }
+.e-legend-item .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+.e-cand-pop { position:absolute; background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); z-index:5; }
+.e-badge { display:inline-block; padding:2px 8px; border-radius:4px; background:#eef2ff; color:var(--primary); font-size:11px; margin-left:8px; vertical-align:middle; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- 登录视图 -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="web-actions"><button type="button" class="btn btn-secondary" data-ui-language lang="en" aria-label="Switch to English">English</button></div>
+    <h2>器有所归登录</h2>
+    <div class="form-item">
+      <label for="loginAccount">账号</label>
+      <input type="text" id="loginAccount" autocomplete="username">
+    </div>
+    <div class="form-item">
+      <label for="loginPwd">密码</label>
+      <input type="password" id="loginPwd" autocomplete="current-password">
+    </div>
+    <div class="web-login-actions">
+      <button type="button" class="btn" id="webLogin">使用项目账号登录</button>
+      <button type="button" class="btn btn-secondary" id="registerStudentOpen">学生注册</button>
+      <button type="button" class="btn btn-secondary" id="registerTeacherOpen">教师注册</button>
+      <button type="button" class="btn btn-secondary" onclick="doLogin()">进入原型演示</button>
+    </div>
+    <details id="forgotPassword">
+      <summary>忘记密码</summary>
+      <p>学生请联系老师，提供你的项目账号以便核实身份和重置密码。</p>
+      <div class="account-recovery-actions">
+        <button type="button" class="btn" id="emailRecoveryOpen">邮箱找回</button>
+      </div>
+    </details>
+    <p class="login-tip web-status" id="webLoginStatus" role="status"></p>
+  </div>
+</div>
+
+<dialog class="account-dialog" id="emailRecoveryDialog" aria-labelledby="emailRecoveryTitle">
+  <div class="account-head">
+    <h2 id="emailRecoveryTitle">邮箱找回</h2>
+    <button type="button" class="account-close" id="emailRecoveryClose" aria-label="关闭邮箱找回"></button>
+  </div>
+  <p id="emailRecoveryHint">填写账号、邮箱和工号。验证码栏可填写任意内容。</p>
+  <form id="emailRecoveryVerify">
+    <div class="form-item"><label for="emailRecoveryName">账号</label><input id="emailRecoveryName" autocomplete="username" maxlength="64" required></div>
+    <div class="form-item"><label for="emailRecoveryEmail">邮箱</label><input id="emailRecoveryEmail" type="email" autocomplete="off" placeholder="demo@example.com" maxlength="254" required></div>
+    <div class="form-item"><label for="emailRecoveryStaff">工号</label><input id="emailRecoveryStaff" placeholder="001" maxlength="64" required></div>
+    <div class="form-item">
+      <label for="emailRecoveryCode">验证码</label>
+      <div class="account-code-field">
+        <input id="emailRecoveryCode" autocomplete="off" maxlength="64" required>
+        <button type="button" class="btn btn-secondary" id="emailRecoverySend">获取验证码</button>
+      </div>
+    </div>
+    <div class="web-login-actions">
+      <button type="submit" class="btn" id="emailRecoveryNext">下一步</button>
+    </div>
+    <p class="web-status" id="emailRecoveryVerifyStatus" role="status"></p>
+  </form>
+  <form id="emailRecoveryPassword" hidden>
+    <div class="form-item"><label for="emailRecoveryNew">新密码（8 至 128 个字符）</label><input id="emailRecoveryNew" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="form-item"><label for="emailRecoveryConfirm">确认新密码</label><input id="emailRecoveryConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="web-login-actions">
+      <button type="submit" class="btn" id="emailRecoverySubmit">重置密码</button>
+      <button type="button" class="btn btn-secondary" id="emailRecoveryBack">重新验证</button>
+    </div>
+    <p class="web-status" id="emailRecoveryPasswordStatus" role="status"></p>
+  </form>
+</dialog>
+
+
+<dialog class="account-dialog" id="registerStudentDialog" aria-labelledby="registerStudentTitle">
+  <div class="account-head"><h2 id="registerStudentTitle">学生注册</h2><button type="button" class="account-close" id="registerStudentClose" aria-label="关闭学生注册"></button></div>
+  <form id="registerStudentForm">
+    <div class="form-item"><label for="registerStudentName">学生账号</label><input id="registerStudentName" autocomplete="username" maxlength="64" required></div>
+    <div class="form-item"><label for="registerStudentNew">密码（8 至 128 个字符）</label><input id="registerStudentNew" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="form-item"><label for="registerStudentConfirm">确认密码</label><input id="registerStudentConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="web-login-actions">
+      <button type="submit" class="btn" id="registerStudentSubmit">注册</button>
+    </div>
+    <p class="web-status" id="registerStudentStatus" role="status"></p>
+  </form>
+</dialog>
+
+<dialog class="account-dialog" id="registerTeacherDialog" aria-labelledby="registerTeacherTitle">
+  <div class="account-head"><h2 id="registerTeacherTitle">教师注册</h2><button type="button" class="account-close" id="registerTeacherClose" aria-label="关闭教师注册"></button></div>
+  <p>使用管理员发给你的一次性邀请码注册。</p>
+  <form id="registerTeacherForm">
+    <div class="form-item"><label for="registerTeacherCode">教师邀请码</label><input id="registerTeacherCode" maxlength="24" autocapitalize="off" autocomplete="off" spellcheck="false" required></div>
+    <div class="form-item"><label for="registerTeacherName">登录账号</label><input id="registerTeacherName" autocomplete="username" maxlength="64" required></div>
+    <div class="form-item"><label for="registerTeacherNew">密码（8 至 128 个字符）</label><input id="registerTeacherNew" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="form-item"><label for="registerTeacherConfirm">确认密码</label><input id="registerTeacherConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+    <div class="web-login-actions"><button type="submit" class="btn" id="registerTeacherSubmit">注册教师账号</button></div>
+    <p class="web-status" id="registerTeacherStatus" role="status"></p>
+  </form>
+</dialog>
+
+<dialog class="account-dialog" id="teacherInviteDialog" aria-labelledby="teacherInviteTitle">
+  <div class="account-head"><h2 id="teacherInviteTitle">邀请教师</h2><button type="button" class="account-close" id="teacherInviteClose" aria-label="关闭教师邀请"></button></div>
+  <p>邀请码有效期为 7 天，只能使用一次。教师注册后可以审批借还和管理学生账号。</p>
+  <form id="teacherInviteForm">
+    <div class="web-login-actions"><button type="submit" class="btn" id="teacherInviteSubmit">生成邀请码</button></div>
+    <div class="form-item" id="teacherInviteResult" hidden>
+      <label for="teacherInviteCode">邀请码</label>
+      <div class="account-code-field">
+        <input id="teacherInviteCode" readonly autocomplete="off">
+        <button type="button" class="btn btn-secondary" id="teacherInviteCopy">复制</button>
+      </div>
+      <p id="teacherInviteExpiry"></p>
+    </div>
+  </form>
+  <p class="web-status" id="teacherInviteStatus" role="status"></p>
+</dialog>
+
+<dialog class="account-dialog" id="accountPasswordDialog" aria-labelledby="accountPasswordTitle">
+  <div class="account-head"><h2 id="accountPasswordTitle">修改密码</h2><button type="button" class="account-close" id="accountPasswordCancel" aria-label="关闭修改密码"></button></div>
+  <p id="studentPasswordApprovalHint" hidden>老师批准后，新密码才会生效。</p>
+  <form id="accountPasswordForm">
+    <div class="form-item">
+      <label for="accountPasswordCurrent">当前密码</label>
+      <input id="accountPasswordCurrent" type="password" autocomplete="current-password" maxlength="128" required>
+    </div>
+    <div class="form-item">
+      <label for="accountPasswordNew">新密码（8 至 128 个字符）</label>
+      <input id="accountPasswordNew" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    </div>
+    <div class="form-item">
+      <label for="accountPasswordConfirm">确认新密码</label>
+      <input id="accountPasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    </div>
+    <div class="web-login-actions">
+      <button type="submit" class="btn" id="accountPasswordSubmit">保存密码</button>
+    </div>
+    <p class="web-status" id="accountPasswordStatus" role="status"></p>
+  </form>
+</dialog>
+
+<dialog class="account-dialog" id="recoveryCodeDialog" aria-labelledby="recoveryCodeTitle">
+  <div class="account-head"><h2 id="recoveryCodeTitle">备用恢复码</h2><button type="button" class="account-close" id="recoveryCodeClose" aria-label="关闭恢复码"></button></div>
+  <p>恢复码只能使用一次。生成新的恢复码后，上一个会失效。</p>
+  <form id="recoveryCodeForm">
+    <div class="form-item"><label for="recoveryCodePassword">当前密码</label><input id="recoveryCodePassword" type="password" autocomplete="current-password" maxlength="128" required></div>
+    <div class="web-login-actions">
+      <button type="submit" class="btn" id="recoveryCodeGenerate">生成恢复码</button>
+    </div>
+  </form>
+  <p class="web-status" id="recoveryCodeStatus" role="status"></p>
+  <div class="form-item" id="recoveryCodeResult" hidden>
+    <label for="recoveryCodeValue">恢复码</label><input id="recoveryCodeValue" readonly autocomplete="off">
+    <p>可存入密码管理器或离线保管。当前恢复码只显示这一次，也只能使用一次。</p>
+  </div>
+</dialog>
+
+<dialog class="account-dialog" id="returnPhotoDialog" aria-labelledby="returnPhotoTitle">
+  <div class="account-head">
+    <h2 id="returnPhotoTitle">归还照片</h2>
+    <button type="button" class="btn btn-secondary" id="returnPhotoClose">关闭</button>
+  </div>
+  <div id="returnPhotoBody"></div>
+</dialog>
+
+<dialog class="account-dialog" id="borrowPhotoEditDialog" aria-labelledby="borrowPhotoEditTitle">
+  <div class="account-head">
+    <h2 id="borrowPhotoEditTitle">修改识别结果</h2>
+    <button type="button" class="btn btn-secondary" id="borrowPhotoEditClose">关闭</button>
+  </div>
+  <p id="borrowPhotoEditHint"></p>
+  <form id="borrowPhotoEditForm">
+    <div class="form-item">
+      <label for="borrowPhotoEditItem">器材</label>
+      <select id="borrowPhotoEditItem" required disabled></select>
+    </div>
+    <div class="form-item">
+      <label for="borrowPhotoEditQuantity">数量</label>
+      <input id="borrowPhotoEditQuantity" type="number" min="1" step="1" required disabled>
+    </div>
+    <p class="web-status" id="borrowPhotoEditStatus" role="status"></p>
+    <button type="submit" class="btn" id="borrowPhotoEditSave" disabled>保存修改</button>
+  </form>
+</dialog>
+
+<!-- 主布局 -->
+<div class="main-layout" id="mainLayout">
+  <aside class="sidebar">
+    <div class="logo">器有所归</div>
+    <div class="nav-item active" data-view="inventory" onclick="switchView('inventory')">台账与盘点</div>
+    <button type="button" class="nav-item web-nav" data-view="catalog" onclick="switchView('catalog')" hidden>器材目录</button>
+    <button type="button" class="nav-item web-nav" id="studentAccountsOpen" data-view="student-accounts" onclick="switchView('student-accounts')" hidden>学生账号</button>
+    <div class="nav-item" data-view="borrow" onclick="switchView('borrow')">借还与复核</div>
+    <div class="nav-item" data-view="material" onclick="switchView('material')">资料管理</div>
+    <button type="button" class="nav-item web-nav" id="inboxOpen" data-view="inbox" onclick="switchView('inbox')" hidden>消息</button>
+    <button type="button" class="nav-item web-nav" data-view="student-borrow" onclick="switchView('student-borrow')" hidden>借器材</button>
+    <button type="button" class="nav-item web-nav" data-view="assistant" onclick="switchView('assistant')">实验室助手</button>
+    <button type="button" class="nav-item web-nav" data-view="practice" onclick="switchView('practice')">器材练习</button>
+    <div class="nav-item" data-view="question" onclick="switchView('question')">题库审核</div>
+  </aside>
+  <div class="content">
+
+    <div class="e-link-bar" id="eLinkBar">
+      <span><span class="e-link-dot e-link-off" id="eLinkDot"></span><b id="eLinkText">联调状态：正在检测后端…</b></span>
+      <span>联调方式：</span>
+      <select class="e-mode-sel" id="eModeSel" onchange="eSetMode(this.value)">
+        <option value="local">本地后端联调（同源）</option>
+        <option value="mock">本地模拟（不发请求，可离线演示）</option>
+      </select>
+      <button class="btn btn-secondary" onclick="eCheckBackend()">重新连接</button>
+      <span id="eModeHint" style="color:var(--text-sub)"></span>
+    </div>
+    <div class="topbar">
+      <h1 id="viewTitle">台账与盘点</h1>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-secondary" data-ui-language lang="en" aria-label="Switch to English">English</button>
+        <div class="admin-info" id="webAccount">原型演示</div>
+        <button type="button" class="btn btn-secondary" id="teacherInviteOpen" hidden>邀请教师</button>
+        <button type="button" class="btn btn-secondary" id="accountPasswordOpen" hidden>修改密码</button>
+        <button type="button" class="btn btn-secondary" id="recoveryCodeOpen" hidden>备用恢复码</button>
+        <button class="btn btn-logout" onclick="logout()">退出登录</button>
+      </div>
+    </div>
+
+    <div id="view-student-accounts" style="display:none">
+      <div class="student-accounts-layout">
+        <section class="card" aria-labelledby="studentAccountsTitle">
+          <h2 class="card-title" id="studentAccountsTitle">账号列表与密码重置</h2>
+          <form id="studentAccountSearchForm" class="web-actions">
+            <label for="studentAccountSearch">搜索学生账号</label><input id="studentAccountSearch" type="search" maxlength="64">
+            <button type="submit" class="btn btn-secondary" id="studentAccountSearchButton">查找</button>
+          </form>
+          <p class="web-status" id="studentAccountListStatus" role="status"></p>
+          <div class="student-account-picker" id="studentAccountList" aria-label="学生账号列表"></div>
+          <form id="studentAccountForm" class="web-actions">
+            <label for="studentAccountName">要重置的学生账号</label><input id="studentAccountName" required maxlength="64" autocomplete="off">
+            <button type="submit" class="btn" id="studentAccountReset">生成临时密码</button>
+          </form>
+          <p class="web-status" id="studentAccountStatus" role="status"></p>
+          <div class="form-item" id="studentTemporaryResult" hidden>
+            <label for="studentTemporaryPassword">临时密码</label>
+            <input id="studentTemporaryPassword" type="password" readonly autocomplete="off">
+            <p>请私下交给学生。学生登录后需设置新密码并提交老师审批。</p>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="accountNoticesTitle">
+          <h2 class="card-title" id="accountNoticesTitle">注册提醒与改密审批</h2>
+          <p class="web-status" id="accountNoticesStatus" role="status"></p>
+          <div id="accountNoticesList"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="view-catalog" style="display:none">
+      <div class="card" id="cardCatalog">
+        <div class="toolbar">
+          <button class="btn" type="button" id="catalogAdd" disabled>新增器材</button>
+          <input id="catalogSearch" type="search" aria-label="搜索器材目录" placeholder="搜索名称 / 别名 / 盒号">
+          <button class="btn btn-secondary" type="button" id="catalogReload" disabled>刷新目录</button>
+        </div>
+        <form id="catalogForm" hidden>
+          <h2 id="catalogFormTitle">新增器材</h2>
+          <div class="web-form-grid">
+            <div class="form-item"><label for="catalogName">标准名称</label><input id="catalogName" maxlength="64" required></div>
+            <div class="form-item"><label for="catalogAlias">别名（用逗号分隔）</label><input id="catalogAlias" maxlength="1000"></div>
+            <div class="form-item"><label for="catalogCategory">类别</label><input id="catalogCategory" maxlength="32"></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="catalogSave" type="submit">保存器材</button>
+            <button class="btn btn-secondary" id="catalogCancel" type="button">取消</button>
+          </div>
+        </form>
+        <p id="catalogStatus" class="web-status" role="status" aria-live="polite"></p>
+        <table>
+          <thead><tr><th>标准名称</th><th>别名</th><th>类别</th><th>操作</th></tr></thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+      <section class="card" id="catalogDetail" hidden aria-labelledby="catalogDetailTitle">
+        <div class="toolbar"><button type="button" class="btn btn-secondary" id="catalogBack">返回器材目录</button></div>
+        <h2 class="card-title" id="catalogDetailTitle" tabindex="-1">器材详情</h2>
+        <p class="web-status" id="catalogDetailStatus" role="status"></p>
+        <div id="catalogDetailContent" hidden>
+          <h3>盒位与数量</h3>
+          <div style="overflow-x:auto"><table>
+            <thead><tr><th>盒号</th><th>位置</th><th>当前库存</th><th>上次数到</th><th>借出未还</th></tr></thead>
+            <tbody id="catalogDetailBoxes"></tbody>
+          </table></div>
+          <details id="catalogLoanDetails">
+            <summary id="catalogLoanSummary">借还记录</summary>
+            <div style="overflow-x:auto"><table>
+              <thead><tr><th>记录</th><th>盒号</th><th>借用人</th><th>借出 / 已还 / 未还</th><th>状态</th><th>借出时间</th></tr></thead>
+              <tbody id="catalogDetailLoans"></tbody>
+            </table></div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== 视图：台账与盘点 ===== -->
+    <div id="view-inventory">
+      <div class="row">
+        <div class="card stat-card" onclick="if (!document.querySelector('[data-view=catalog]').hidden) switchView('catalog')"><div class="stat-num" id="statTypes">—</div><div class="stat-label">在库器材种类</div></div>
+        <div class="card stat-card" onclick="scrollToCard('liveInventory')"><div class="stat-num" id="statBoxes">—</div><div class="stat-label">当前盒位数量</div></div>
+        <div class="card stat-card" id="demoPendingStat" onclick="scrollToCard('cardBatch')"><div class="stat-num" id="statPending">2</div><div class="stat-label">示例待确认批次</div></div>
+      </div>
+
+
+      <section class="card" id="liveInventory">
+        <div class="card-title">单张照片盘点</div>
+        <form class="toolbar">
+          <label>盒号 <input name="box" value="D01" maxlength="50" required></label>
+          <label>照片 <input type="file" name="photo" accept="image/jpeg,image/png" required></label>
+          <label title="分别识别照片左右两侧，可能需要更长时间"><input type="checkbox" name="split_scan" value="1"> 分区识别</label>
+          <button class="btn">上传并识别</button>
+        </form>
+        <label>照片记录 <select data-history></select></label>
+        <p data-upload-status role="status" aria-live="polite"></p>
+        <div data-review hidden>
+          <div class="live-photo">
+            <img alt="盘点原图">
+            <div class="live-overlay" data-boxes></div>
+          </div>
+          <table>
+            <thead><tr><th>器材</th><th>数量</th><th>来源</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="toolbar">
+            <button class="btn btn-secondary" data-add>补录器材</button>
+            <button class="btn btn-secondary" data-match type="button" hidden>进一步辨认</button>
+            <button class="btn" data-use-review disabled>保存并继续盘点</button>
+            <button class="btn btn-secondary" data-save>仅保存照片清单</button>
+            <span data-review-status role="status" aria-live="polite"></span>
+          </div>
+          <p data-match-status class="web-status" role="status"></p>
+          <p class="web-note">核对名称和数量后可直接保存。有识别框的器材会留存参考图，新器材会加入目录。</p>
+        </div>
+      </section>
+
+
+      <section class="card" id="eVisionCard">
+        <div class="card-title">照片识别框叠加与质量检查（E1 / E2）<span class="e-badge">E 角色演示增强 · 本地样例</span></div>
+        <div class="toolbar">
+          <button class="btn" onclick="eRunQualityCheck()">上传并检查质量（E2）</button>
+          <button class="btn btn-secondary" onclick="eRunVision()">调用识图返回检测框</button>
+          <span id="eQualityResult"></span>
+        </div>
+        <div class="e-photo-stage" id="ePhotoStage">
+          <svg id="eDetSvg" viewBox="0 0 800 600" preserveAspectRatio="none">
+            <rect width="800" height="600" fill="#37474f"/>
+            <g fill="#546e7a" opacity="0.85">
+              <rect x="90" y="120" width="180" height="300" rx="8"/>
+              <rect x="340" y="100" width="180" height="280" rx="8"/>
+              <rect x="600" y="180" width="160" height="220" rx="8"/>
+            </g>
+            <g id="eDetBoxes"></g>
+          </svg>
+          <div id="eCandPop" class="e-cand-pop" style="display:none"></div>
+        </div>
+        <div style="font-size:13px;color:var(--text-sub)">点下方器材名高亮对应框；点框展开候选类别。冲突项（错误名称碰巧也在目录里）优先复核。</div>
+        <div id="eDetLegend" style="margin-top:10px"></div>
+        <p class="web-note" style="margin-top:8px">本卡为 E 角色交互演示样例（SVG viewBox = 原图尺寸，按比例缩放）；真实盘点请以上方「单张照片盘点」为准。</p>
+      </section>
+      <section class="card" id="liveCounts" hidden>
+        <h2 class="card-title">清点器材</h2>
+        <form id="countForm">
+          <div class="toolbar">
+            <label>盘点盒号 <select id="countBox" name="box_id" required></select></label>
+            <button type="button" class="btn btn-secondary" id="clearPhotoCount" hidden>清除草稿，改为手工清点</button>
+            <button type="button" class="btn btn-secondary" id="addCountRow">添加盘点项</button>
+          </div>
+          <p class="web-note" id="photoCountNotice" hidden></p>
+          <div id="countRows"></div>
+          <div class="toolbar">
+            <label>备注 <input name="remark" maxlength="255"></label>
+            <button class="btn">保存清点结果</button>
+          </div>
+        </form>
+        <p class="web-note">这里填现场数到的数量。保存后，可在下方「库存」确认是否登记。</p>
+        <p class="web-status" id="stockStatus" role="status"></p>
+        <button type="button" class="btn btn-secondary" id="countCatalogLink" onclick="switchView('catalog')" hidden>前往器材目录</button>
+      </section>
+
+      <section class="card" id="stockPanel" hidden>
+        <h2 class="card-title">库存</h2>
+        <div class="toolbar"><button type="button" class="btn btn-secondary" id="refreshStock">刷新库存</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>盒号</th><th>器材</th><th>当前库存</th><th>操作</th></tr></thead><tbody id="liveStockRows"></tbody></table></div>
+        <details id="boxQrTools">
+          <summary>盒位二维码</summary>
+          <form class="toolbar" id="boxQrForm">
+            <label>盒号 <select id="boxQrSelect" required></select></label>
+            <button type="submit" class="btn btn-secondary" id="boxQrGenerate">生成二维码</button>
+          </form>
+          <p class="web-status" id="boxQrStatus" role="status"></p>
+          <div id="boxQrPreview" hidden>
+            <img id="boxQrImage" alt="" width="216" height="216">
+            <p id="boxQrLabel"></p>
+            <p><a id="boxQrLink" target="_blank" rel="noopener noreferrer">打开扫码链接</a></p>
+            <div class="toolbar">
+              <a id="boxQrDownload" class="btn btn-secondary" download>保存 PNG</a>
+              <button id="boxQrPrint" type="button" class="btn btn-secondary">打印盒贴</button>
+            </div>
+          </div>
+        </details>
+        <details id="stockOptions">
+        <summary>新增盒位或手动改库存</summary>
+        <form id="addStockBox">
+          <div class="toolbar">
+            <label>新盒号 <input name="box_no" required maxlength="32"></label>
+            <label>位置 <input name="location" maxlength="128"></label>
+            <button class="btn btn-secondary">新增盒位</button>
+          </div>
+        </form>
+        <form id="adjustStock">
+          <div class="toolbar">
+            <label>盒号 <select id="adjustBox" name="box_id" required></select></label>
+            <label id="adjustNewBox" hidden>新盒号 <input name="new_box_no" maxlength="32" disabled></label>
+            <label>器材 <select id="adjustCategory" name="cat_id" required></select></label>
+            <label id="adjustNewCategory" hidden>新器材名称 <input name="new_cat_name" maxlength="64" disabled></label>
+            <label>新的库存数量 <input name="new_stock" type="number" min="0" max="10000" required></label>
+            <button class="btn btn-secondary">更新库存</button>
+          </div>
+        </form>
+        </details>
+        <p class="web-status" id="inventoryStockStatus" role="status"></p>
+        <details id="countHistory">
+          <summary>清点历史</summary>
+          <div style="overflow-x:auto"><table><thead><tr><th>批次</th><th>盒号 / 器材</th><th>当时库存</th><th>当次数到</th><th>当前库存</th><th>备注</th><th>时间</th></tr></thead><tbody id="liveCountHistory"></tbody></table></div>
+        </details>
+      </section>
+
+      <div id="demoInventory">
+      <div class="card" id="cardRecognize">
+        <div class="card-title">盘点交互样例 · 原型数据</div>
+        <div class="toolbar">
+          <input type="text" id="uploadBox" placeholder="盒号" value="A-01">
+          <input type="datetime-local" id="uploadTime">
+          <button class="btn btn-secondary" onclick="batchUpload()">批量上传</button>
+          <button class="btn btn-secondary" onclick="openPatchForm()">补录器材</button>
+        </div>
+        <div class="tabs">
+          <div class="tab active" id="tabDetail" onclick="switchRecognizeView('detail')">逐件明细</div>
+          <div class="tab" id="tabGroup" onclick="switchRecognizeView('group')">按类计数</div>
+        </div>
+        <div id="recognizeDetail">
+          <table>
+            <thead><tr><th>器材名称</th><th>类别</th><th>盒号</th><th>数量</th><th>区域（0-1比例）</th><th>结果来源</th><th>操作</th></tr></thead>
+            <tbody id="recognizeBody"></tbody>
+          </table>
+        </div>
+        <div id="recognizeGroup" style="display:none">
+          <table>
+            <thead><tr><th>器材类别</th><th>合计数量</th><th>涉及器材</th></tr></thead>
+            <tbody id="recognizeGroupBody"></tbody>
+          </table>
+        </div>
+        <div id="patchForm" style="display:none; margin-top:12px; border:1px dashed var(--border); border-radius:8px; padding:16px;">
+          <div class="toolbar">
+            <input id="patchName" placeholder="器材名称">
+            <select id="patchCat"><option>电学仪表</option><option>导线</option><option>力学器材</option><option>光学器材</option><option>其他</option></select>
+            <input id="patchBox" placeholder="盒号" value="A-01">
+            <input id="patchQty" type="number" min="1" placeholder="数量" value="1">
+            <input id="patchRegion" placeholder="区域框，如 [0.12,0.21,0.38,0.65]">
+            <button class="btn btn-success" onclick="submitPatch()">确认补录</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('patchForm').style.display='none'">取消</button>
+          </div>
+        </div>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">
+          支持补漏器材、行内修改类别 / 数量 / 区域；模型原始建议与人工确认结果分别留存。同批次同一盒仅保留一份有效确认结果。
+        </div>
+      </div>
+
+      <div class="card" id="cardBatchUpload">
+        <div class="card-title">批量上传 · 逐盒确认</div>
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:12px;">多盒照片批量上传后逐图识别；每盒在候选结果中选择一份有效结果并确认，同盒同批次其余候选不再计入库存。</div>
+        <div id="batchUploadBody"></div>
+      </div>
+
+      <div class="card" id="cardBatch">
+        <div class="card-title">盘点记录</div>
+        <div class="tabs">
+          <div class="tab active" data-tab="first" onclick="switchTab(this)">首次确认建档（初始化库存）</div>
+          <div class="tab" data-tab="review" onclick="switchTab(this)">后续盘点（账实复核）</div>
+        </div>
+        <table>
+          <thead><tr><th>盘点批次</th><th>盒号</th><th>盘点时间</th><th>逐件计数</th><th>确认人</th><th>操作</th></tr></thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">盒内空位推荐</div>
+        <div style="font-size:14px; line-height:1.8">
+          模型推荐盒位 A-02 右侧空位可存放滑动变阻器；管理员可选择推荐位置并确认实际存放位置。
+          <div style="margin-top:12px">
+            <button class="btn btn-success" onclick="adoptSlot()">采纳推荐位置</button>
+            <button class="btn btn-secondary" onclick="toast('演示：手动在盒位平面图上调整存放位置','info')">手动调整位置</button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- ===== 视图：借还与复核 ===== -->
+    <div id="view-borrow" style="display:none">
+      <div class="card" style="border-left:4px solid var(--primary)">
+        <div class="card-title">验收演示：A-01 电流表 5 件的借还与幂等去重（E3）<span class="e-badge">E 角色演示增强 · 本地样例</span></div>
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:10px">
+          依次点 ①→⑤：借 2（剩 3）→重复借出被拦截→还 1（4）→还 1（5）→重复归还被拦截（仍为 5）。
+          当前 A-01 电流表库存：<b id="eDemoStock" style="font-size:18px;color:var(--primary)">5</b> 件
+        </div>
+        <div class="op-btns">
+          <button class="btn btn-op" onclick="eDemoOp('borrow','op-demo-borrow',2,this)">① 借出 2</button>
+          <button class="btn btn-secondary btn-op" onclick="eDemoOp('borrow','op-demo-borrow',2,this)">② 重复借出</button>
+          <button class="btn btn-success btn-op" onclick="eDemoOp('return','op-demo-ret1',1,this)">③ 归还 1</button>
+          <button class="btn btn-success btn-op" onclick="eDemoOp('return','op-demo-ret2',1,this)">④ 归还 1</button>
+          <button class="btn btn-secondary btn-op" onclick="eDemoOp('return','op-demo-ret2',1,this)">⑤ 重复归还</button>
+        </div>
+        <div id="eDemoLog" style="margin-top:10px;font-size:12px;color:#606266;line-height:1.9"></div>
+        <p class="web-note" style="margin-top:8px">本卡用本地操作编号锁演示幂等去重，不写入正式台账，也不影响上方真实借还记录。</p>
+      </div>
+
+      <div id="liveBorrow" hidden>
+        <section class="card" id="loanRecordPanel" hidden aria-labelledby="loanRecordTitle">
+          <div class="toolbar"><button type="button" class="btn btn-secondary" id="loanRecordBack">返回器材详情</button></div>
+          <h2 class="card-title" id="loanRecordTitle" tabindex="-1">借还记录</h2>
+          <p class="web-status" id="loanRecordStatus" role="status"></p>
+          <p id="loanRecordSummary"></p>
+          <div class="borrow-table-scroll"><table><thead><tr><th>归还时间</th><th>归还盒号</th><th>数量</th></tr></thead><tbody id="loanRecordReturns"></tbody></table></div>
+          <div class="toolbar" id="loanRecordPhotos"></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title">待处理借用申请</h2>
+          <div class="toolbar"><button class="btn btn-secondary" type="button" id="refreshBorrow">刷新借还</button></div>
+          <p class="web-status" id="borrowStatus" role="status"></p>
+          <table class="borrow-action-table"><thead><tr><th>申请</th><th>借用人</th><th>盒号 / 器材</th><th>数量</th><th>申请时间</th><th>操作</th></tr></thead><tbody id="liveApplyRows"></tbody></table>
+        </section>
+        <section class="card">
+          <h2 class="card-title">未还记录与分次归还</h2>
+          <table class="borrow-action-table"><thead><tr><th>借出</th><th>借用人</th><th>借出盒号 / 器材</th><th>借出 / 已还 / 未还</th><th>归还申请</th><th>归还盒号</th><th>本次实收</th><th>操作</th></tr></thead><tbody id="liveReturnRows"></tbody></table>
+        </section>
+        <section class="card">
+          <h2 class="card-title">账实差异与核实</h2>
+          <div class="borrow-table-scroll"><table><thead><tr><th>批次</th><th>盒号 / 器材</th><th>上次数到</th><th>本次数到</th><th>当时库存</th><th>差异</th></tr></thead><tbody id="liveDiffRows"></tbody></table></div>
+          <form id="writeInventoryNote">
+            <div class="toolbar">
+              <label>清点条目 <select id="noteBatch" required></select></label>
+              <label>核实说明 <input id="noteText" required maxlength="1000"></label>
+              <button class="btn btn-secondary">保存说明</button>
+            </div>
+          </form>
+          <div class="borrow-table-scroll"><table><thead><tr><th>批次</th><th>盒号 / 器材</th><th>核实说明</th><th>办理人</th><th>时间</th></tr></thead><tbody id="liveNoteRows"></tbody></table></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title">库存流水</h2>
+          <form id="flowForm" class="toolbar">
+            <label>类型 <select name="type"><option value="">全部</option><option value="lend">借出</option><option value="return">归还</option><option value="fix">更正</option><option value="inventory">库存登记</option></select></label>
+            <label>开始日期 <input name="start" type="date"></label>
+            <label>结束日期 <input name="end" type="date"></label>
+            <button class="btn btn-secondary">查询流水</button>
+          </form>
+          <div class="borrow-table-scroll"><table><thead><tr><th>流水</th><th>类型</th><th>盒号 / 器材</th><th>变化</th><th>前后余额</th><th>办理人</th><th>时间</th></tr></thead><tbody id="liveFlowRows"></tbody></table></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title">缺件清单与导出</h2>
+          <div class="toolbar" id="exportLists">
+            <button type="button" class="btn btn-secondary" data-export="missing">导出缺件</button>
+            <button type="button" class="btn btn-secondary" data-export="diff">导出账实差异</button>
+            <button type="button" class="btn btn-secondary" data-export="unreturned">导出未还记录</button>
+          </div>
+          <div class="borrow-table-scroll"><table><thead><tr><th>盒号</th><th>器材</th><th>当时库存</th><th>实际数到</th><th>缺件数</th></tr></thead><tbody id="liveMissingRows"></tbody></table></div>
+        </section>
+      </div>
+      <div id="demoBorrow">
+      <div class="card">
+        <div class="card-title">待处理借用申请</div>
+        <table>
+          <thead><tr><th>申请编号</th><th>借用人</th><th>器材 / 盒号</th><th>申请数量</th><th>申请时间</th><th>库存校验</th><th>操作</th></tr></thead>
+          <tbody id="applyBody"></tbody>
+        </table>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">系统自动校验对应盒号、类别可借数；重复操作将被拦截，不重复记账。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">归还核验（支持分次归还）</div>
+        <table>
+          <thead><tr><th>借出编号</th><th>原借用记录</th><th>照片识别建议</th><th>未还数量</th><th>本次实收</th><th>操作</th></tr></thead>
+          <tbody id="returnBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">账实差异对比</div>
+        <table>
+          <thead><tr><th>盒号 / 类别</th><th>上次实盘</th><th>本次实盘</th><th>拍照时点账面</th><th>实盘变化</th><th>账实差异</th></tr></thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">对比基准为拍照时点账面；拍照后发生的借还不回改旧照片比较基准。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">操作流水查询</div>
+        <div class="toolbar">
+          <select id="logType">
+            <option value="">全部类型</option><option>借出</option><option>归还</option><option>更正</option><option>补登</option>
+          </select>
+          <select id="logDiff">
+            <option value="">全部条目</option><option value="yes">仅差异条目</option>
+          </select>
+          <input type="date" id="logStart"> 至 <input type="date" id="logEnd">
+          <button class="btn" onclick="renderLogs()">查询</button>
+          <button class="btn btn-secondary" onclick="resetLogFilter()">重置</button>
+        </div>
+        <table>
+          <thead><tr><th>流水编号</th><th>类型</th><th>器材 / 盒号</th><th>数量变化</th><th>前后余额</th><th>办理人</th><th>拍照时间</th><th>确认时间</th><th>账实差异</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">核实说明与依据</div>
+        <div class="form-item">
+          <label>操作类型</label>
+          <select id="verifyType">
+            <option>正常核实（不改库存）</option>
+            <option>漏记借还补登</option>
+            <option>库存更正</option>
+            <option>补拍照片</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>核实说明 / 依据</label>
+          <textarea id="verifyNote" rows="3" placeholder="填写差异核实说明、凭证依据；补登与更正将通过明确业务操作写入流水"></textarea>
+        </div>
+        <button class="btn" onclick="saveVerify()">保存核实记录</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">清单与导出</div>
+        <div class="toolbar">
+          <button class="btn" id="btnPending" onclick="switchList('pending')">借还台账</button>
+          <button class="btn btn-secondary" id="btnMissing" onclick="switchList('missing')">盘点清单</button>
+          <button class="btn btn-secondary" onclick="exportCSV()">导出当前清单 (CSV)</button>
+        </div>
+        <table>
+          <thead><tr><th>编号</th><th>器材 / 盒号</th><th>数量</th><th>状态说明</th></tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+
+    <!-- ===== 视图：资料管理 ===== -->
+    <div id="view-material" style="display:none">
+      <div id="liveMaterial" hidden>
+        <section class="card">
+          <h2 class="card-title">实验室基础信息</h2>
+          <form id="labProfile">
+            <div class="web-form-grid">
+              <div class="form-item"><label for="profileAddress">实验室地址</label><input id="profileAddress" name="address" maxlength="256"></div>
+              <div class="form-item"><label for="profileHours">开放时间</label><input id="profileHours" name="hours" maxlength="256"></div>
+              <div class="form-item"><label for="profileContact">联系人</label><input id="profileContact" name="contact" maxlength="256"></div>
+            </div>
+            <div class="form-item"><label for="profileRules">实验室守则备注</label><textarea id="profileRules" name="rules" rows="3" maxlength="12000"></textarea></div>
+            <button class="btn">保存基础信息</button>
+          </form>
+        </section>
+        <section class="card">
+          <h2 class="card-title">资料版本管理</h2>
+          <div class="toolbar"><button class="btn" type="button" id="createMaterial">新增资料</button><button class="btn btn-secondary" type="button" id="refreshMaterial">刷新资料</button></div>
+          <p class="web-status" id="materialStatus" role="status"></p>
+          <form id="materialEditor" hidden>
+            <div class="web-form-grid">
+              <div class="form-item"><label for="docTitle">资料标题</label><input id="docTitle" name="title" required maxlength="128"></div>
+              <div class="form-item"><label for="docSource">来源</label><input id="docSource" name="source" required maxlength="128"></div>
+              <div class="form-item"><label for="docChapter">章节</label><input id="docChapter" name="chapter" maxlength="64"></div>
+              <div class="form-item"><label for="docVersion">版本号</label><input id="docVersion" name="version" required maxlength="32"></div>
+            </div>
+            <div class="form-item"><label for="docContent">资料内容</label><textarea id="docContent" name="content" rows="5" maxlength="20000" required></textarea></div>
+            <div class="toolbar"><button class="btn">保存并启用</button><button class="btn btn-secondary" type="button" id="cancelMaterial">取消</button></div>
+          </form>
+          <div class="toolbar"><label>搜索资料 <input type="search" id="filterMaterial" placeholder="手册、章节、标题或版本"></label></div>
+          <section class="material-handbook" id="materialHandbook" aria-labelledby="materialHandbookTitle">
+            <div class="handbook-header">
+              <div><h3 id="materialHandbookTitle">华南理工大学实验室安全手册</h3><p>2025 年 12 月版</p></div>
+              <a href="https://www2.scut.edu.cn/_upload/article/files/1f/1b/61c8ef4640eba0230fef9ab2f6fb/f5967416-8d33-4e11-bf9d-53e6c4b80acf.pdf" target="_blank" rel="noopener noreferrer">查看学校官网 PDF</a>
+            </div>
+            <details id="materialHandbookDetails">
+              <summary id="materialHandbookSummary">查看已收录的手册问答</summary>
+              <div class="material-table-scroll"><table><thead><tr><th>问答</th><th>章节</th><th>版本</th><th>状态</th><th>操作</th></tr></thead><tbody id="materialHandbookRows"></tbody></table></div>
+            </details>
+          </section>
+          <h3>自建资料</h3>
+          <table><thead><tr><th>标题</th><th>来源 / 章节</th><th>版本</th><th>状态</th><th>操作</th></tr></thead><tbody id="liveMaterialRows"></tbody></table>
+          <details id="materialPreview"><summary id="materialPreviewTitle">资料内容</summary><p id="materialPreviewText" class="web-result"></p></details>
+        </section>
+      </div>
+      <div id="demoMaterial">
+      <div class="card">
+        <div class="card-title">实验室基础信息</div>
+        <div class="row">
+          <div class="form-item"><label>实验室地址</label><input id="labAddr" value="华南理工大学广州国际校区 C2-b305 本科生物理实验室"></div>
+          <div class="form-item"><label>开放时间</label><input id="labTime" value="周一至周五 08:00-17:30"></div>
+          <div class="form-item"><label>联系人</label><input id="labContact" value="王老师"></div>
+        </div>
+        <div class="form-item">
+          <label>实验室守则</label>
+          <textarea id="labRule" rows="3">1. 器材轻拿轻放；2. 借用需登记；3. 归还时保持器材完好；4. 损坏需及时报备。</textarea>
+        </div>
+        <button class="btn" onclick="saveLabInfo()">保存基础信息</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">资料版本管理</div>
+        <div class="toolbar">
+          <button class="btn" onclick="addMaterial()">新增资料</button>
+        </div>
+        <table>
+          <thead><tr><th>资料标题</th><th>来源</th><th>所属章节</th><th>版本</th><th>有效状态</th><th>操作</th></tr></thead>
+          <tbody id="materialBody"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+
+    <!-- ===== 视图：题库审核 ===== -->
+    <div id="view-assistant" style="display:none">
+      <section class="card web-panel chat-panel" aria-label="实验室助手对话">
+        <header class="chat-heading">
+          <div><h2>实验室助手</h2><p id="assistantMode">使用项目账号开始对话</p></div>
+          <button class="btn btn-secondary" type="button" id="assistantReset">新对话</button>
+        </header>
+        <div class="web-log" id="assistantLog" role="log" aria-label="对话记录">
+          <div class="chat-empty" id="assistantEmpty">
+            <h3>你想了解什么？</h3>
+            <p class="web-note">可以问安全守则，也可以用快捷操作查器材和借还。</p>
+            <div class="web-actions" id="assistantExamples">
+              <button type="button" class="btn btn-secondary" data-question="插排能一个接一个吗？">接线板怎么用</button>
+              <button type="button" class="btn btn-secondary" data-question="晚上我一个人可以做实验吗？">晚上能做实验吗</button>
+              <button type="button" class="btn btn-secondary" data-question="出事了，打电话求助要说什么？">事故怎么报告</button>
+            </div>
+          </div>
+          <div id="assistantMessages"></div>
+        </div>
+        <details class="chat-tools" id="assistantTools">
+          <summary>快捷操作 · 器材与借还</summary>
+          <section class="assistant-tools" aria-label="查询与借还">
+          <form id="assistantStockForm">
+            <label for="assistantStockInput">器材或盒号</label>
+            <input id="assistantStockInput" placeholder="如电流表、A-01" maxlength="100">
+            <button type="submit" class="btn">查位置和库存</button>
+            <button type="button" class="btn btn-secondary" id="assistantLoans">我的借还</button>
+          </form>
+          <p class="web-status" id="assistantToolStatus" role="status"></p>
+          <div class="assistant-tool-result" id="assistantToolResult"></div>
+          </section>
+        </details>
+        <form id="assistantForm" class="chat-compose">
+          <div class="chat-presets" id="assistantPresets" role="group" aria-label="对话预设">
+            <button type="button" class="btn btn-secondary" data-preset="chat" aria-pressed="true">自由对话</button>
+            <button type="button" class="btn btn-secondary" data-preset="rules" aria-pressed="false">问守则</button>
+            <button type="button" class="btn btn-secondary" data-preset="materials" aria-pressed="false">查资料</button>
+          </div>
+          <div class="form-item">
+            <label for="assistantInput">发送消息</label>
+            <textarea id="assistantInput" placeholder="输入消息…" maxlength="1000" required></textarea>
+          </div>
+          <div id="assistantAttachment" class="chat-attachment" hidden>
+            <img id="assistantAttachmentPreview" alt="待发送的图片预览">
+            <span id="assistantAttachmentNote" class="web-note">发送后，图片将交给 DeepSeek 识别。</span>
+            <button id="assistantRemoveImage" class="btn btn-secondary" type="button">移除图片</button>
+          </div>
+          <input id="assistantImagePicker" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="web-actions">
+            <span class="web-status" id="assistantStatus" role="status"></span>
+            <div class="chat-send-controls">
+              <button id="assistantChooseImage" class="btn btn-secondary" type="button">添加图片</button>
+              <button class="btn" type="submit">发送</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div id="view-inbox" style="display:none">
+      <section class="card web-panel" aria-label="消息">
+        <div class="toolbar">
+          <button type="button" class="btn btn-secondary" id="inboxReload">刷新消息</button>
+          <button type="button" class="btn btn-secondary" id="inboxReadAll" hidden>全部标为已读</button>
+        </div>
+        <p class="web-status" id="inboxStatus" role="status"></p>
+        <div id="inboxRows"></div>
+      </section>
+    </div>
+    <div id="view-student-borrow" style="display:none">
+      <nav id="studentBorrowShortcuts" class="toolbar" aria-label="借还快捷入口">
+        <button type="button" data-scroll="borrowPhotoTitle" class="btn btn-secondary">拍照借用</button>
+        <button type="button" data-scroll="studentBorrowTitle" class="btn btn-secondary">查找器材</button>
+        <button type="button" data-scroll="borrowCartPanel" class="btn btn-secondary" id="borrowCartShortcut" hidden>借用清单</button>
+        <button type="button" data-scroll="studentBorrowHistoryTitle" class="btn btn-secondary">我的借还</button>
+        <button type="button" data-scroll="returnCartPanel" class="btn btn-secondary" id="returnCartShortcut" hidden>归还清单</button>
+      </nav>
+      <section class="card web-panel" aria-labelledby="borrowPhotoTitle">
+        <h2 class="card-title" id="borrowPhotoTitle">拍照借器材</h2>
+        <p class="web-status">拍照可快速填写借用清单。提交申请后，老师通过才能取走器材。</p>
+        <form id="borrowPhotoForm" class="toolbar">
+          <label>从哪个盒借 <select id="studentBorrowBox" name="box_id" required></select></label>
+          <label>上传照片 <input id="borrowPhotoFile" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <input id="borrowCameraFile" type="file" accept="image/*" capture="environment" hidden>
+          <button class="btn btn-secondary" id="borrowCameraButton" type="button">打开相机</button>
+          <span id="borrowPhotoFilename" role="status"></span>
+          <button class="btn" id="borrowPhotoSubmit" type="submit">识别照片</button>
+        </form>
+        <p class="web-status" id="borrowPhotoStatus" role="status"></p>
+        <div class="assistant-tool-result" id="borrowPhotoResults"></div>
+      </section>
+      <section class="card web-panel" aria-labelledby="studentBorrowTitle">
+        <h2 class="card-title" id="studentBorrowTitle">可借器材</h2>
+        <form id="studentBorrowSearch" class="web-actions">
+          <label for="studentBorrowKeyword">查找器材</label>
+          <input id="studentBorrowKeyword" type="search" placeholder="器材名称、别名或盒号" aria-describedby="studentBorrowSearchHint">
+          <button class="btn" id="studentBorrowSearchButton" type="submit">查询库存</button>
+        </form>
+        <p class="web-status" id="studentBorrowSearchHint">输入关键词可搜索所有盒子。留空时优先显示已选盒子的器材。</p>
+        <p class="web-status" id="studentBorrowStatus" role="status"></p>
+        <div class="assistant-tool-result" id="studentBorrowResults"></div>
+      </section>
+      <section class="card web-panel" id="borrowCartPanel" hidden>
+        <h2 class="card-title">借用清单</h2>
+        <ul id="borrowCart"></ul>
+        <button type="button" class="btn" id="borrowCartSubmit">提交借用清单</button>
+        <p class="web-status" id="borrowCartStatus" role="status"></p>
+      </section>
+      <section class="card web-panel" aria-labelledby="studentBorrowHistoryTitle">
+        <div class="web-actions">
+          <h2 id="studentBorrowHistoryTitle">我的借还</h2>
+          <button class="btn btn-secondary" id="studentBorrowRefresh" type="button">刷新记录</button>
+        </div>
+        <p class="web-status" id="studentBorrowHistoryStatus" role="status"></p>
+        <p class="web-note">把要还的器材加入清单，提交后交给管理员。确认收件后，「已还」数量会更新。</p>
+        <div class="assistant-tool-result" id="studentBorrowHistory"></div>
+      </section>
+      <section class="card web-panel" id="returnCartPanel" hidden>
+        <h2 class="card-title">归还清单</h2>
+        <ul id="returnCart"></ul>
+        <label for="returnPhotoFile">归还照片（可选）</label>
+        <div class="toolbar">
+          <input id="returnPhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <button type="button" class="btn btn-secondary" id="returnCameraButton">拍一张</button>
+          <input id="returnCameraFile" type="file" accept="image/*" capture="environment" hidden>
+          <button type="button" class="btn btn-secondary" id="returnPhotoRemove" hidden>移除照片</button>
+        </div>
+        <p class="web-note" id="returnPhotoName" role="status"></p>
+        <button type="button" class="btn" id="returnCartSubmit">提交归还清单</button>
+        <p class="web-status" id="returnCartStatus" role="status"></p>
+      </section>
+    </div>
+
+    <div id="view-practice" style="display:none">
+      <section class="card web-panel" aria-label="器材练习题">
+        <p class="web-note">抽取文字题或看图题，提交后显示判分和解析。</p>
+        <div class="web-actions">
+          <label for="practiceTopic">练习范围</label>
+          <select id="practiceTopic">
+            <option value="all">全部题目</option>
+            <option value="equipment">器材与基础题</option>
+            <option value="safety">安全守则</option>
+            <option value="image">只抽看图题</option>
+          </select>
+          <button class="btn" type="button" id="practiceLoad">抽一道题</button>
+          <span class="web-status" id="practiceStatus" role="status"></span>
+        </div>
+        <progress id="practiceImageProgress" aria-label="本轮已生成的题图张数" hidden></progress>
+        <form id="practiceForm" hidden>
+          <p class="web-result" id="practiceStem" translate="no"></p>
+          <p class="web-note" id="practiceAiImageNote" hidden>AI 生成示意图，外观、比例或标识可能与实物不同。</p>
+          <img class="web-image" id="practiceImage" alt="练习题题图" hidden>
+          <fieldset class="web-options" id="practiceOptions"><legend>请选择一个答案</legend></fieldset>
+          <button class="btn" type="submit">提交答案</button>
+        </form>
+        <p class="web-result" id="practiceResult" role="status"></p>
+      </section>
+    </div>
+
+    <div id="view-question" style="display:none">
+      <section class="card web-panel" id="liveQuestionPanel" hidden>
+        <header class="author-heading">
+          <h2>出题与审核</h2>
+          <p>先看草稿，再核对题图和答案，确认后发布。</p>
+        </header>
+        <div class="author-body">
+        <details class="author-settings" open>
+          <summary>AI 出题</summary>
+          <form id="aiQuestionForm">
+            <div class="web-form-grid">
+              <div class="form-item"><label for="aiQuestionTopic">主题</label>
+                <select id="aiQuestionTopic"><option value="safety">实验室安全</option><option value="equipment">实验器材</option></select></div>
+              <div class="form-item"><label for="aiQuestionSource">想考的知识点（可选）</label>
+                <input id="aiQuestionSource" maxlength="800" aria-describedby="aiSourceHelp" placeholder="例如，量筒与烧杯的区别">
+                <small id="aiSourceHelp" class="web-note">留空由 AI 挑选知识点。现有资料不足时查找公开资料，草稿会附上依据。</small></div>
+              <div class="form-item"><label for="aiQuestionStyle">出题角度（可选）</label>
+                <select id="aiQuestionStyle"><option value="auto">让 AI 决定问法</option><option value="recall">知识记忆 · 问用途或规则</option>
+                  <option value="scenario">情景判断 · 选正确做法</option><option value="recognition">特征辨认 · 看特征认器材</option><option value="comparison">比较辨析 · 区分相似对象</option></select></div>
+              <div class="form-item"><label for="aiQuestionLayout">配图方式</label>
+                <select id="aiQuestionLayout"><option value="auto">AI 按出题要求选择</option><option value="text">纯文字</option>
+                  <option value="stem">一张题干图</option><option value="options">四个选项各一张图</option></select></div>
+              <div class="form-item"><label for="aiQuestionCount">题量（1 至 3 道）</label>
+                <input id="aiQuestionCount" type="number" min="1" max="3" value="1" required></div>
+            </div>
+            <div class="form-item"><label for="aiQuestionRequirements">补充出题要求</label>
+              <textarea id="aiQuestionRequirements" maxlength="600" placeholder="例如，围绕疏散通道出一道入门情景判断题，四个选项都写成日常场景。"></textarea></div>
+            <button class="btn" id="aiQuestionSubmit" type="submit">生成草稿</button>
+          </form>
+          <div class="author-progress">
+            <ol id="aiProgress" aria-label="出题进度" hidden>
+              <li data-stage="draft">查找依据并出题</li>
+              <li data-stage="images">生成并复核题图</li>
+              <li data-stage="done">查看草稿</li>
+            </ol>
+            <p class="web-status" id="aiQuestionStatus" role="status"></p>
+          </div>
+        </details>
+        <details class="author-manual">
+          <summary>新增草稿题</summary>
+          <form id="draftForm">
+            <div class="web-form-grid">
+              <div class="form-item"><label for="draftStem">题干</label><input id="draftStem" required maxlength="250"></div>
+              <div class="form-item"><label for="draftAnswer">正确选项</label>
+                <select id="draftAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+            </div>
+            <div class="form-item"><label for="draftOptions">选项（每行一项，2 至 4 项）</label><textarea id="draftOptions" maxlength="600" required></textarea></div>
+            <div class="form-item"><label for="draftAnalysis">解析</label><input id="draftAnalysis" maxlength="500"></div>
+            <button class="btn" type="submit">保存草稿</button>
+          </form>
+        </details>
+        <form id="imageForm">
+          <div class="form-item"><label for="imageQuestion">待处理草稿</label><select id="imageQuestion" translate="no"></select></div>
+          <div class="form-item"><label for="imagePrompt">题图提示词</label>
+            <textarea id="imagePrompt" placeholder="例如，白底、正视角、单个指针式电流表" required maxlength="4000"></textarea></div>
+          <div class="web-actions">
+            <button class="btn" type="submit">生成题图</button>
+            <button class="btn btn-secondary" type="button" id="draftReload">刷新草稿</button>
+            <button class="btn btn-secondary" type="button" id="imageRetry" hidden>重试生图</button>
+          </div>
+        </form>
+        <p class="web-status" id="imageStatus" role="status"></p>
+        <section id="aiDraftPreview" hidden aria-label="AI 草稿预览">
+          <p class="web-result" id="aiDraftDetails"></p>
+          <div class="web-options" id="aiDraftImages"></div>
+          <p class="web-note" id="authoredAiImageNote" hidden>AI 生成示意图，外观、比例或标识可能与实物不同。发布前请核对辨认所需的特征。</p>
+          <div class="form-item">
+            <label for="aiDraftCorrection">修改说明（可选）</label>
+            <textarea id="aiDraftCorrection" rows="2" maxlength="400" placeholder="例如，画出完整电源线，两端分别连着墙上的插头和用电器。"></textarea>
+          </div>
+          <div class="web-actions">
+            <button class="btn btn-secondary" type="button" id="aiDraftRegenerate">重新生成整题</button>
+            <button class="btn btn-secondary" type="button" id="aiDraftRetry" hidden>仅重新生成图片</button>
+          </div>
+          <p class="web-status" id="aiDraftStatus" role="status"></p>
+        </section>
+        <img class="web-image" id="draftImage" alt="生成的器材题图" hidden>
+        <p class="web-note" id="manualAiImageNote" hidden>AI 生成示意图，外观、比例或标识可能与实物不同。发布前请核对辨认所需的特征。</p>
+        <div class="web-actions">
+          <button class="btn btn-secondary" type="button" id="imageApply" disabled>保存为题图</button>
+          <button class="btn btn-secondary" type="button" id="draftPublish" disabled>发布选中题目</button>
+        </div>
+        </div>
+      </section>
+      <div class="card" id="mockQuestionTable">
+        <div class="card-title">正式题目审核与发布</div>
+        <table>
+          <thead><tr><th>题目编号</th><th>题干摘要</th><th>器材结构</th><th>题图一致性</th><th>答案唯一性</th><th>解析</th><th>版本</th><th>操作</th></tr></thead>
+          <tbody id="questionBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="mockFeedbackTable">
+        <div class="card-title">即时练习题反馈处理</div>
+        <table>
+          <thead><tr><th>反馈编号</th><th>题目摘要</th><th>用户反馈</th><th>题图来源</th><th>操作</th></tr></thead>
+          <tbody id="feedbackBody"></tbody>
+        </table>
+        <div style="margin-top:12px; font-size:13px; color:var(--text-sub)">即时题不计正式成绩；审核通过后可转入正式题库，并关联题目版本。</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ===================== 内置演示数据（mock） ===================== */
+let recognize = [
+  { name: '电流表', cat: '电学仪表', box: 'A-01', qty: 2, region: '[0.12, 0.21, 0.38, 0.65]', source: 'model', confirmed: false },
+  { name: '电压表', cat: '电学仪表', box: 'A-01', qty: 1, region: '[0.45, 0.18, 0.72, 0.62]', source: 'model', confirmed: false },
+  { name: '导线（误检）', cat: '导线', box: 'B-03', qty: 1, region: '[0.78, 0.30, 0.95, 0.58]', source: 'danger', confirmed: false }
+];
+
+/* 批量上传：逐盒待确认队列（同盒同批次仅保留一份有效结果） */
+let batchUploads = [
+  { box: 'A-02', time: '2026-11-22 09:40', confirmed: false, chosen: 0,
+    candidates: [
+      { name: '滑动变阻器', cat: '电学仪表', qty: 3, region: '[0.10, 0.15, 0.40, 0.70]', note: '模型建议' },
+      { name: '电阻丝', cat: '导线', qty: 1, region: '[0.55, 0.20, 0.80, 0.60]', note: '疑似误检' }
+    ] }
+];
+
+let batches = [
+  { id: 'PK-20261120-01', box: 'A-01', time: '2026-11-20 10:24', count: '电流表 2、电压表 1', owner: 'admin', type: 'first', done: true },
+  { id: 'PK-20261122-02', box: 'A-02', time: '2026-11-22 09:10', count: '变阻器 3、开关 5', owner: '待确认', type: 'first', done: false },
+  { id: 'PK-20261115-01', box: 'B-03', time: '2026-11-15 14:02', count: '开关 6、导线 12', owner: 'admin', type: 'review', done: true }
+];
+
+let applications = [
+  { id: 'APP-001', user: '学生 2024001', item: '电流表 / A-01', qty: 1, time: '2026-11-22 08:42', stock: '可借 2', ok: true },
+  { id: 'APP-002', user: '学生 2024002', item: '滑动变阻器 / A-02', qty: 2, time: '2026-11-22 09:05', stock: '库存不足', ok: false }
+];
+
+let returns = [
+  { id: 'BR-1001', record: '电流表 ×1，学生 2024001', suggest: '识别到电流表 1 件', remain: 1, input: 1 },
+  { id: 'BR-1002', record: '电压表 ×2，学生 2024005', suggest: '识别到电压表 1 件', remain: 1, input: 1 }
+];
+
+let diffs = [
+  { item: 'A-01 电流表', last: 2, now: 1, book: 2, change: -1, tag: 'warn', text: '-1（待核实）' },
+  { item: 'A-01 电压表', last: 1, now: 1, book: 1, change: 0, tag: 'human', text: '一致' },
+  { item: 'A-02 变阻器', last: 3, now: 3, book: 3, change: 0, tag: 'human', text: '一致' }
+];
+
+let logs = [
+  { id: 'LOG-2001', type: '借出', item: '电流表 / A-01', change: '-1', balance: '2 → 1', owner: 'admin', photo: '—', time: '2026-11-22 10:12', diff: true },
+  { id: 'LOG-2002', type: '归还', item: '电压表 / A-01', change: '+1', balance: '0 → 1', owner: 'admin', photo: '2026-11-21 15:30', time: '2026-11-21 15:35', diff: false },
+  { id: 'LOG-2003', type: '更正', item: '开关 / B-03', change: '-1', balance: '6 → 5', owner: 'admin', photo: '2026-11-20 11:02', time: '2026-11-20 11:20', diff: true },
+  { id: 'LOG-2004', type: '补登', item: '导线 / B-03', change: '+2', balance: '10 → 12', owner: 'admin', photo: '2026-11-19 09:40', time: '2026-11-19 10:05', diff: false }
+];
+
+let ledger = [
+  { id: 'BR-1001', kind: '借还台账', item: '电流表 / A-01', qty: 1, note: '未还清', cat: 'pending' },
+  { id: 'BR-1002', kind: '借还台账', item: '电压表 / A-01', qty: 1, note: '部分归还，剩余 1 件', cat: 'pending' },
+  { id: 'DF-001', kind: '盘点清单', item: '电流表 / A-01', qty: 1, note: '实盘 1，账面 2，缺 1 件，待核实', cat: 'missing' }
+];
+
+let materials = [
+  { title: '电流表使用说明', source: '教材', chapter: '电学 · 第一章', version: 'v1.2', status: 'human' },
+  { title: '电压表读数规范', source: '实验室手册', chapter: '电学 · 第二章', version: 'v1.0', status: 'warn' },
+  { title: '变阻器接线方法', source: '教材', chapter: '电学 · 第三章', version: 'v2.0', status: 'model' }
+];
+
+let questions = [
+  { id: 'Q-001', stem: '电流表串联接入电路的作用是？', s1: 'human', s2: 'human', s3: 'human', s4: 'human', version: 'v1.0', published: false },
+  { id: 'Q-002', stem: '滑动变阻器接线柱选择规则？', s1: 'human', s2: 'danger', s3: 'human', s4: 'warn', version: 'v0.9', published: false }
+];
+
+let feedbacks = [
+  { id: 'FB-01', stem: '电压表读数练习', fb: '选项标号有误', source: 'photo' },
+  { id: 'FB-02', stem: '开关结构识别', fb: '题目表述歧义', source: 'gen' }
+];
+
+let currentTab = 'first';
+let currentList = 'pending';
+
+/* ===================== 通用工具 ===================== */
+function toast(msg, type = 'info') {
+  const box = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-item ${type}`;
+  el.innerText = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function scrollToCard(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const tagMap = {
+  human: ['tag-human', '已确认'],
+  model: ['tag-model', '模型建议'],
+  warn: ['tag-warn', '待更新'],
+  danger: ['tag-danger', '异常'],
+  ok: ['tag-human', '一致'],
+  photo: ['tag-human', '实拍照片'],
+  gen: ['tag-model', '生成题图']
+};
+function tagHtml(status) {
+  const [cls, text] = tagMap[status] || ['tag-model', status];
+  return `<span class="tag ${cls}">${text}</span>`;
+}
+
+/* ===================== 登录 / 路由 ===================== */
+function doLogin() {
+  document.dispatchEvent(new Event('qysg-demo'));
+  openLayout('原型演示', 'inventory');
+}
+
+function openLayout(account, view) {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('mainLayout').style.display = 'block';
+  document.getElementById('webAccount').textContent = account;
+  switchView(view);
+  renderAll();
+}
+
+function logout() {
+  document.dispatchEvent(new Event('qysg-logout'));
+  document.getElementById('mainLayout').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('loginPwd').value = '';
+  toast('已退出登录', 'success');
+}
+
+const titles = { inventory: '台账与盘点', catalog: '器材目录', borrow: '借还与复核', material: '资料管理', 'student-borrow': '借器材',
+  'student-accounts': '学生账号', inbox: '消息', assistant: '实验室助手', practice: '器材练习', question: '题库审核' };
+function switchView(name) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-view="${name}"]`).classList.add('active');
+  const title = document.getElementById('viewTitle');
+  title.innerText = titles[name];
+  title.parentElement.dataset.view = name;
+  Object.keys(titles).forEach(v => {
+    document.getElementById(`view-${v}`).style.display = v === name ? 'block' : 'none';
+  });
+  document.dispatchEvent(new CustomEvent('qysg-view', {detail: name}));
+}
+
+/* ===================== 识别结果 ===================== */
+const CATS = ['电学仪表', '导线', '力学器材', '光学器材', '其他'];
+let recognizeView = 'detail';
+
+function switchRecognizeView(v) {
+  recognizeView = v;
+  document.getElementById('recognizeDetail').style.display = v === 'detail' ? 'block' : 'none';
+  document.getElementById('recognizeGroup').style.display = v === 'group' ? 'block' : 'none';
+  document.getElementById('tabDetail').classList.toggle('active', v === 'detail');
+  document.getElementById('tabGroup').classList.toggle('active', v === 'group');
+}
+
+function renderRecognize() {
+  const body = document.getElementById('recognizeBody');
+  if (!recognize.length) { body.innerHTML = '<tr><td colspan="7" class="empty">暂无识别结果</td></tr>'; return; }
+  body.innerHTML = recognize.map((r, i) => `
+    <tr>
+      <td>${r.name}</td>
+      <td><select id="cat${i}" style="padding:6px">${CATS.map(c => `<option ${c === r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
+      <td>${r.box}</td>
+      <td><input type="number" min="1" id="qty${i}" value="${r.qty}" style="width:70px; padding:6px"></td>
+      <td><input id="region${i}" value="${r.region}" style="width:170px; padding:6px"></td>
+      <td>${tagHtml(r.source)}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="saveRecognize(${i})">保存修改</button>
+          ${!r.confirmed ? `<button class="btn btn-success btn-op" onclick="confirmRecognize(${i})">确认</button>` : '<span class="tag tag-human">已确认</span>'}
+          <button class="btn btn-danger btn-op" onclick="removeRecognize(${i})">删除误检</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function saveRecognize(i) {
+  const r = recognize[i];
+  r.cat = document.getElementById(`cat${i}`).value;
+  const qty = parseInt(document.getElementById(`qty${i}`).value);
+  if (isNaN(qty) || qty < 1) { toast('数量需为不小于 1 的整数', 'error'); return; }
+  r.qty = qty;
+  r.region = document.getElementById(`region${i}`).value.trim() || r.region;
+  r.source = 'human';
+  renderRecognize(); renderRecognizeGroup();
+  toast(`「${r.name}」的类别 / 数量 / 区域已保存`, 'success');
+}
+
+function confirmRecognize(i) {
+  recognize[i].confirmed = true;
+  recognize[i].source = 'human';
+  renderRecognize();
+  toast(`「${recognize[i].name}」识别结果已确认入库`, 'success');
+}
+
+function removeRecognize(i) {
+  const name = recognize[i].name;
+  recognize.splice(i, 1);
+  renderRecognize(); renderRecognizeGroup();
+  toast(`已删除误检：${name}`, 'warn');
+}
+
+function renderRecognizeGroup() {
+  const body = document.getElementById('recognizeGroupBody');
+  const map = {};
+  recognize.forEach(r => {
+    if (!map[r.cat]) map[r.cat] = { qty: 0, names: new Set() };
+    map[r.cat].qty += r.qty; map[r.cat].names.add(r.name);
+  });
+  const keys = Object.keys(map);
+  if (!keys.length) { body.innerHTML = '<tr><td colspan="3" class="empty">暂无分类汇总</td></tr>'; return; }
+  body.innerHTML = keys.map(k => `<tr><td>${k}</td><td>${map[k].qty}</td><td>${[...map[k].names].join('、')}</td></tr>`).join('');
+}
+
+function openPatchForm() { document.getElementById('patchForm').style.display = 'block'; }
+function submitPatch() {
+  const name = document.getElementById('patchName').value.trim();
+  const box = document.getElementById('patchBox').value.trim() || 'A-01';
+  const cat = document.getElementById('patchCat').value;
+  const qty = parseInt(document.getElementById('patchQty').value);
+  const region = document.getElementById('patchRegion').value.trim() || '[0.20, 0.20, 0.60, 0.60]';
+  if (!name) { toast('请填写器材名称', 'warn'); return; }
+  if (isNaN(qty) || qty < 1) { toast('数量需为不小于 1 的整数', 'error'); return; }
+  recognize.push({ name, cat, box, qty, region, source: 'human', confirmed: true });
+  document.getElementById('patchForm').style.display = 'none';
+  document.getElementById('patchName').value = '';
+  document.getElementById('patchRegion').value = '';
+  renderRecognize(); renderRecognizeGroup();
+  toast(`已补录器材「${name}」`, 'success');
+}
+
+/* ===================== 批量上传 · 逐盒确认 ===================== */
+function renderBatchUploads() {
+  const body = document.getElementById('batchUploadBody');
+  if (!batchUploads.length) { body.innerHTML = '<div class="empty">暂无待确认的批量上传批次</div>'; return; }
+  body.innerHTML = batchUploads.map((b, bi) => `
+    <div style="border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div><strong>盒号 ${b.box}</strong>　<span style="color:var(--text-sub); font-size:13px;">上传时间 ${b.time}</span></div>
+        ${b.confirmed ? '<span class="tag tag-human">本盒已确认</span>' : '<span class="tag tag-warn">待确认</span>'}
+      </div>
+      <table>
+        <thead><tr><th style="width:40px">选择</th><th>候选器材</th><th>类别</th><th>数量</th><th>区域框</th><th>候选说明</th></tr></thead>
+        <tbody>
+          ${b.candidates.map((c, ci) => `
+            <tr>
+              <td><input type="radio" name="box${bi}" ${b.chosen === ci ? 'checked' : ''} ${b.confirmed ? 'disabled' : ''} onchange="chooseCandidate(${bi},${ci})"></td>
+              <td>${c.name}</td><td>${c.cat}</td><td>${c.qty}</td><td>${c.region}</td><td>${c.note}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      ${!b.confirmed ? `<div style="margin-top:10px"><button class="btn btn-success" onclick="confirmBox(${bi})">确认本盒有效结果</button></div>` : ''}
+    </div>`).join('');
+}
+function chooseCandidate(bi, ci) { batchUploads[bi].chosen = ci; }
+function confirmBox(bi) {
+  const b = batchUploads[bi];
+  const c = b.candidates[b.chosen];
+  b.confirmed = true;
+  recognize.push({ name: c.name, cat: c.cat, box: b.box, qty: c.qty, region: c.region, source: 'human', confirmed: true });
+  renderBatchUploads(); renderRecognize(); renderRecognizeGroup();
+  toast(`盒位 ${b.box} 已确认有效结果：${c.name} ×${c.qty}`, 'success');
+}
+function batchUpload() {
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  batchUploads.push(
+    { box: 'B-03', time: stamp, confirmed: false, chosen: 0,
+      candidates: [
+        { name: '单刀开关', cat: '电学仪表', qty: 5, region: '[0.15, 0.18, 0.42, 0.66]', note: '模型建议' },
+        { name: '导线束', cat: '导线', qty: 3, region: '[0.58, 0.22, 0.86, 0.58]', note: '疑似误检' }
+      ] }
+  );
+  renderBatchUploads();
+  toast('已进入批量上传队列：多盒照片逐图识别完成，请逐盒确认有效结果', 'info');
+}
+
+/* ===================== 盘点批次 ===================== */
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = el.dataset.tab;
+  renderBatches();
+}
+function renderBatches() {
+  const rows = batches.filter(b => b.type === currentTab);
+  const body = document.getElementById('batchBody');
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="empty">暂无盘点记录</td></tr>'; return; }
+  body.innerHTML = rows.map(b => {
+    const idx = batches.indexOf(b);
+    return `<tr>
+      <td>${b.id}</td><td>${b.box}</td><td>${b.time}</td><td>${b.count}</td><td>${b.owner}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="viewBatch('${b.id}')">查看记录</button>
+          ${!b.done ? `<button class="btn btn-success btn-op" onclick="confirmBatch(${idx})">确认盘点</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function viewBatch(id) { toast(`演示：打开盘点批次 ${id} 详情（含原始照片、模型结果、人工确认记录）`, 'info'); }
+function confirmBatch(i) {
+  batches[i].done = true;
+  batches[i].owner = 'admin';
+  renderBatches();
+  toast(`盘点批次 ${batches[i].id} 已确认，库存已复核`, 'success');
+}
+function adoptSlot() { toast('已采纳模型推荐空位，器材存放位置已记录', 'success'); }
+
+/* ===================== 借用申请 ===================== */
+function renderApply() {
+  const body = document.getElementById('applyBody');
+  if (!applications.length) { body.innerHTML = '<tr><td colspan="7" class="empty">暂无待处理申请</td></tr>'; return; }
+  body.innerHTML = applications.map((a, i) => `
+    <tr>
+      <td>${a.id}</td><td>${a.user}</td><td>${a.item}</td><td>${a.qty}</td><td>${a.time}</td>
+      <td>${tagHtml(a.ok ? 'human' : 'danger')}</td>
+      <td>${a.ok
+        ? `<button class="btn btn-success" onclick="approveApply(${i})">确认借出</button>`
+        : `<button class="btn btn-secondary" disabled>无法借出</button>`}
+      </td>
+    </tr>`).join('');
+}
+function approveApply(i) {
+  const a = applications[i];
+  applications.splice(i, 1);
+  renderApply();
+  toast(`申请 ${a.id} 已确认借出，库存扣减并写入流水`, 'success');
+}
+
+/* ===================== 归还核验 ===================== */
+function renderReturn() {
+  const body = document.getElementById('returnBody');
+  body.innerHTML = returns.map((r, i) => `
+    <tr>
+      <td>${r.id}</td><td>${r.record}</td><td>${r.suggest}</td><td>${r.remain}</td>
+      <td><input type="number" min="0" max="${r.remain}" value="${r.input}" id="retInput${i}" style="width:70px; padding:6px"></td>
+      <td><button class="btn btn-success" onclick="confirmReturn(${i})">确认归还</button></td>
+    </tr>`).join('') || '<tr><td colspan="6" class="empty">暂无待归还记录</td></tr>';
+}
+function confirmReturn(i) {
+  const r = returns[i];
+  const val = parseInt(document.getElementById(`retInput${i}`).value);
+  if (isNaN(val) || val < 0) { toast('本次归还数量不能为负数', 'error'); return; }
+  if (val > r.remain) { toast(`本次实收不能超过未还数量（${r.remain}）`, 'error'); return; }
+  if (val === 0) { toast('归还数量为 0，未办理入库', 'warn'); return; }
+  r.remain -= val;
+  r.input = 0;
+  if (r.remain === 0) {
+    returns.splice(i, 1);
+    toast(`借出 ${r.id} 已全部归还完成`, 'success');
+  } else {
+    toast(`分次归还 ${val} 件，剩余未还 ${r.remain} 件`, 'success');
+  }
+  renderReturn();
+}
+
+/* ===================== 差异对比 ===================== */
+function renderDiff() {
+  document.getElementById('diffBody').innerHTML = diffs.map(d => `
+    <tr>
+      <td>${d.item}</td><td>${d.last}</td><td>${d.now}</td><td>${d.book}</td>
+      <td>${d.change > 0 ? '+' : ''}${d.change}</td><td>${tagHtml(d.tag)}</td>
+    </tr>`).join('');
+}
+
+/* ===================== 流水筛选 ===================== */
+function renderLogs() {
+  const type = document.getElementById('logType').value;
+  const diff = document.getElementById('logDiff').value;
+  const start = document.getElementById('logStart').value;
+  const end = document.getElementById('logEnd').value;
+  const rows = logs.filter(l => {
+    if (type && l.type !== type) return false;
+    if (diff === 'yes' && !l.diff) return false;
+    const date = l.time.slice(0, 10);
+    if (start && date < start) return false;
+    if (end && date > end) return false;
+    return true;
+  });
+  const body = document.getElementById('logBody');
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="9" class="empty">无匹配流水</td></tr>'; return; }
+  body.innerHTML = rows.map(l => `
+    <tr>
+      <td>${l.id}</td><td>${l.type}</td><td>${l.item}</td><td>${l.change}</td>
+      <td>${l.balance}</td><td>${l.owner}</td><td>${l.photo}</td><td>${l.time}</td>
+      <td>${l.diff ? '<span class="tag tag-warn">差异条目</span>' : '<span class="tag tag-human">正常</span>'}</td>
+    </tr>`).join('');
+}
+function resetLogFilter() {
+  document.getElementById('logType').value = '';
+  document.getElementById('logDiff').value = '';
+  document.getElementById('logStart').value = '';
+  document.getElementById('logEnd').value = '';
+  renderLogs();
+}
+function saveVerify() {
+  const note = document.getElementById('verifyNote').value.trim();
+  if (!note) { toast('请先填写核实说明 / 依据', 'warn'); return; }
+  toast('核实记录已保存，操作类型与依据已留存', 'success');
+  document.getElementById('verifyNote').value = '';
+}
+
+/* ===================== 清单与导出 ===================== */
+function switchList(type) {
+  currentList = type;
+  document.getElementById('btnPending').className = type === 'pending' ? 'btn' : 'btn btn-secondary';
+  document.getElementById('btnMissing').className = type === 'missing' ? 'btn' : 'btn btn-secondary';
+  renderList();
+}
+function getLedgerRows() {
+  return ledger.filter(r => r.cat === currentList);
+}
+function renderList() {
+  const rows = getLedgerRows();
+  document.getElementById('listBody').innerHTML = rows.length
+    ? rows.map(r => `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.qty}</td><td>${r.note}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">暂无记录</td></tr>';
+}
+function exportCSV() {
+  const rows = getLedgerRows();
+  const head = ['清单类型', '编号', '器材/盒号', '数量', '状态说明'];
+  const body = rows.map(r => [r.kind, r.id, r.item, r.qty, r.note]);
+  const csv = [head, ...body].map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = currentList === 'pending' ? '借还台账.csv' : '盘点清单.csv';
+  a.click();
+  toast(`已按当前视图导出${currentList === 'pending' ? '借还台账' : '盘点清单'}，共 ${rows.length} 条`, 'success');
+}
+
+/* ===================== 资料管理 ===================== */
+function renderMaterials() {
+  document.getElementById('materialBody').innerHTML = materials.map((m, i) => `
+    <tr>
+      <td>${m.title}</td><td>${m.source}</td><td>${m.chapter}</td><td>${m.version}</td>
+      <td>${tagHtml(m.status)}</td>
+      <td>
+        <div class="op-btns">
+          <button class="btn btn-secondary btn-op" onclick="editMaterial(${i})">编辑</button>
+          <button class="btn btn-secondary btn-op" onclick="viewVersion(${i})">查看版本</button>
+          <button class="btn btn-secondary btn-op" onclick="addVersion(${i})">新增版本</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function editMaterial(i) { toast(`演示：编辑资料「${materials[i].title}」`, 'info'); }
+function viewVersion(i) { toast(`演示：查看「${materials[i].title}」历史版本记录`, 'info'); }
+function bumpVersion(v) {
+  const m = v.match(/v(\d+)\.(\d+)/);
+  if (!m) return 'v1.0';
+  return `v${m[1]}.${parseInt(m[2]) + 1}`;
+}
+function addMaterial() {
+  materials.push({ title: '新资料（待完善）', source: '管理员上传', chapter: '电学 · 待归类', version: 'v1.0', status: 'model' });
+  renderMaterials();
+  toast('已新增资料，默认版本 v1.0，待补充内容后生效', 'success');
+}
+function addVersion(i) {
+  const m = materials[i];
+  materials.push({ title: m.title, source: m.source, chapter: m.chapter, version: bumpVersion(m.version), status: 'model' });
+  renderMaterials();
+  toast(`已为「${m.title}」新增版本 ${bumpVersion(m.version)}，待审核生效`, 'success');
+}
+function saveLabInfo() { toast('实验室基础信息已保存（正式版写入后台资料版本表）', 'success'); }
+
+/* ===================== 题库审核 ===================== */
+function renderQuestions() {
+  const sTag = v => tagHtml(v);
+  document.getElementById('questionBody').innerHTML = questions.map((q, i) => `
+    <tr>
+      <td>${q.id}</td><td>${q.stem}</td>
+      <td>${sTag(q.s1)}</td><td>${sTag(q.s2)}</td><td>${sTag(q.s3)}</td><td>${sTag(q.s4)}</td>
+      <td>${q.version}</td>
+      <td>${q.published
+        ? '<span class="tag tag-human">已发布</span>'
+        : (q.s2 === 'danger' || q.s4 === 'warn'
+          ? `<button class="btn btn-secondary btn-op" onclick="rejectQuestion(${i})">退回修改</button>`
+          : `<button class="btn btn-success btn-op" onclick="publishQuestion(${i})">发布</button>`)}
+      </td>
+    </tr>`).join('');
+}
+function publishQuestion(i) {
+  questions[i].published = true;
+  renderQuestions();
+  toast(`题目 ${questions[i].id} 已发布，版本 ${questions[i].version}`, 'success');
+}
+function rejectQuestion(i) { toast(`题目 ${questions[i].id} 已退回修改，需修正题图 / 解析后再提交`, 'warn'); }
+function renderFeedbacks() {
+  document.getElementById('feedbackBody').innerHTML = feedbacks.map((f, i) => `
+    <tr>
+      <td>${f.id}</td><td>${f.stem}</td><td>${f.fb}</td>
+      <td>${tagHtml(f.source)}</td>
+      <td>
+        <button class="btn" onclick="transferQuestion(${i})">审核后转入题库</button>
+        <button class="btn btn-secondary" onclick="ignoreFeedback(${i})">忽略反馈</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty">暂无反馈</td></tr>';
+}
+function transferQuestion(i) {
+  const f = feedbacks[i];
+  feedbacks.splice(i, 1);
+  renderFeedbacks();
+  toast(`反馈 ${f.id} 审核通过，已转入正式题库`, 'success');
+}
+function ignoreFeedback(i) {
+  const f = feedbacks[i];
+  feedbacks.splice(i, 1);
+  renderFeedbacks();
+  toast(`反馈 ${f.id} 已忽略`, 'warn');
+}
+
+/* ===================== 汇总渲染 ===================== */
+function refreshStats() {
+  document.getElementById('statPending').innerText = batches.filter(b => !b.done).length;
+}
+function renderAll() {
+  refreshStats();
+  renderRecognize(); renderRecognizeGroup(); renderBatches(); renderApply();
+  renderReturn(); renderDiff(); renderLogs(); renderList();
+  renderMaterials(); renderQuestions(); renderFeedbacks(); renderBatchUploads();
+}
+
+/* ============================================================
+   E 角色演示增强（独立 e 前缀，不覆盖完整版任何函数与数据模型）
+   - 联调状态条：探测真实存在的 /api/session 判断后端在线
+   - E3 幂等验收：本地操作编号锁演示去重，不写正式台账
+   - E1 SVG 识别框 / E2 canvas 质检：本地演示样例
+   ============================================================ */
+let eLinked = false;
+let eMode = 'local';
+let eOpLocks = {};
+let eDetBoxes = [];
+
+function eSetLink(on, text) {
+  eLinked = on;
+  const dot = document.getElementById('eLinkDot');
+  if (dot) dot.className = 'e-link-dot ' + (on ? 'e-link-on' : 'e-link-off');
+  const t = document.getElementById('eLinkText');
+  if (t) t.textContent = text;
+}
+
+async function eCheckBackend() {
+  eSetLink(false, '联调状态：正在检测后端…');
+  if (eMode === 'mock') {
+    eSetLink(false, '联调状态：本地模拟（不发请求）');
+    document.getElementById('eModeHint').textContent = '离线可演示全部增强交互，数据为内置样例';
+    return;
+  }
+  try {
+    // 完整版真实存在的接口：未登录返回 401，但说明 Flask 服务在线
+    const resp = await fetch('/api/session', { credentials: 'same-origin' });
+    if (resp.status === 401 || resp.ok) {
+      eSetLink(true, '联调状态：已连接后端（' + (resp.ok ? '已登录' : '未登录，可演示') + '）');
+      document.getElementById('eModeHint').textContent = '完整版真实业务接口可用；E 角色增强卡为本地演示样例';
+    } else {
+      eSetLink(false, '联调状态：后端返回 ' + resp.status + '，已回退本地模拟');
+    }
+  } catch (e) {
+    eSetLink(false, '联调状态：后端不可达，已回退本地模拟');
+    document.getElementById('eModeHint').textContent = '请先按 README 启动本地预览，或切到「本地模拟」';
+  }
+}
+
+function eSetMode(v) { eMode = v; eCheckBackend(); }
+
+/* ---------- E3：本地幂等验收演示 ---------- */
+async function eDemoOp(kind, opId, qty, btn) {
+  const log = document.getElementById('eDemoLog');
+  if (btn) btn.disabled = true;
+  const line = document.createElement('div');
+  log.appendChild(line);
+  line.textContent = '⏳ 提交中…（操作编号 ' + opId + '）';
+  try {
+    let r;
+    if (eOpLocks[opId]) {
+      r = { duplicate: true, balance_after: eOpLocks[opId], message: '该编号已处理，库存不变' };
+    } else {
+      const cur = parseInt(document.getElementById('eDemoStock').textContent);
+      const after = kind === 'borrow' ? cur - qty : cur + qty;
+      eOpLocks[opId] = after;
+      document.getElementById('eDemoStock').textContent = after;
+      r = { duplicate: false, balance_after: after, message: '库存 ' + cur + ' → ' + after };
+    }
+    line.innerHTML = (r.duplicate ? '⛔ 幂等拦截' : '✅ ' + (kind === 'borrow' ? '借出' : '归还')) +
+      '｜' + r.message + '｜库存 ' + r.balance_after + ' 件｜' +
+      '<span class="e-op-id">' + opId + '</span>';
+    toast(r.message, r.duplicate ? 'warn' : 'success');
+  } catch (e) {
+    line.textContent = '❌ 失败：' + e.message + '（可重试，沿用同一操作编号 ' + opId + '）';
+  } finally {
+    if (btn) setTimeout(() => btn.disabled = false, 600);
+  }
+}
+
+/* ---------- E1：SVG 识别框叠加交互 ---------- */
+function eRenderDetBoxes(boxes) {
+  eDetBoxes = boxes || [];
+  const g = document.getElementById('eDetBoxes');
+  const legend = document.getElementById('eDetLegend');
+  if (!g || !legend) return;
+  g.innerHTML = ''; legend.innerHTML = '';
+  const W = 800, H = 600;
+  eDetBoxes.forEach(b => {
+    const [x1, y1, x2, y2] = b.region;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x1 * W); rect.setAttribute('y', y1 * H);
+    rect.setAttribute('width', (x2 - x1) * W); rect.setAttribute('height', (y2 - y1) * H);
+    rect.setAttribute('rx', '4'); rect.setAttribute('class', 'e-det-box' + (b.conflict ? ' conflict' : ''));
+    rect.setAttribute('id', 'eBox' + b.id);
+    rect.addEventListener('click', ev => eShowCandidate(ev, b));
+    g.appendChild(rect);
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', x1 * W + 4); label.setAttribute('y', y1 * H - 6);
+    label.setAttribute('class', 'e-det-label'); label.textContent = b.name + (b.conflict ? ' ⚠' : '');
+    g.appendChild(label);
+    legend.innerHTML += '<span class="e-legend-item" onclick="eHighlightBox(' + b.id + ')">' +
+      '<span class="sw" style="background:' + (b.conflict ? '#e6a23c' : '#5b9bff') + '"></span>' +
+      b.name + (b.conflict ? '（冲突·优先复核）' : '') + '</span>';
+  });
+  if (eDetBoxes.some(b => b.conflict)) toast('检测到 1 处名称冲突：错误名称碰巧也在目录里，已优先标记', 'warn');
+}
+function eHighlightBox(id) {
+  document.querySelectorAll('.e-det-box').forEach(r => r.classList.remove('hl'));
+  const el = document.getElementById('eBox' + id);
+  if (el) el.classList.add('hl');
+}
+function eShowCandidate(ev, b) {
+  eHighlightBox(b.id);
+  const pop = document.getElementById('eCandPop');
+  const stage = document.getElementById('ePhotoStage').getBoundingClientRect();
+  const x = ev.clientX - stage.left + 10, y = ev.clientY - stage.top + 10;
+  pop.style.left = Math.min(x, stage.width - 210) + 'px';
+  pop.style.top = y + 'px';
+  pop.innerHTML = '<b>' + b.name + '</b>（' + b.cat + '）<br>原始判断：模型建议<br>' +
+    (b.conflict ? '候选：' + (b.candidates || []).join(' / ') + '<br><span style="color:#a86a1e">' + (b.reason || '') + '</span>' : '无冲突') +
+    '<br><button class="btn btn-success" style="margin-top:6px;padding:4px 10px" onclick="toast(\'已确认并保留原始判断\',\'success\');document.getElementById(\'eCandPop\').style.display=\'none\'">采纳/改名</button>';
+  pop.style.display = 'block';
+}
+function eRunVision() {
+  const boxes = [
+    { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
+    { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
+    { id: 3, name: '导线', cat: '导线', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
+      candidates: ['导线', '电阻'], reason: '名称碰巧也在目录里，需核对参考图' },
+  ];
+  eRenderDetBoxes(boxes);
+  document.getElementById('eCandPop').style.display = 'none';
+  toast('本地演示：返回 ' + boxes.length + ' 个框', 'info');
+}
+
+/* ---------- E2：上传前模糊 / 过暗 / 反光检测 ---------- */
+function eLuminanceStats() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 120;
+  const x = c.getContext('2d');
+  x.fillStyle = '#b8b8b8'; x.fillRect(0, 0, 160, 120);
+  x.fillStyle = '#3a4a5a'; x.fillRect(20, 20, 40, 70); x.fillRect(82, 15, 35, 62);
+  x.fillStyle = '#e8e8e8'; x.fillRect(120, 40, 25, 40);
+  const img = x.getImageData(0, 0, 160, 120), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 24; d[i] += n; d[i+1] += n; d[i+2] += n; }
+  x.putImageData(img, 0, 0);
+  const g = x.getImageData(0, 0, 160, 120).data, W = 160, H = 120;
+  const gray = (px, py) => { const i = (py * W + px) * 4; return (g[i] * 299 + g[i+1] * 587 + g[i+2] * 114) / 1000; };
+  let dark = 0, bright = 0, tot = 0, lapSq = 0;
+  for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
+    const v = gray(px, py); tot++;
+    if (v < 40) dark++; if (v > 220) bright++;
+    const lap = 4 * v - gray(px-1, py) - gray(px+1, py) - gray(px, py-1) - gray(px, py+1);
+    lapSq += lap * lap;
+  }
+  return { dark: dark / tot, bright: bright / tot, sharp: lapSq / tot };
+}
+function eRunQualityCheck() {
+  const s = eLuminanceStats();
+  const tips = [];
+  if (s.dark > 0.12) tips.push('画面偏暗（' + (s.dark * 100).toFixed(0) + '% 像素），建议补光或重拍');
+  if (s.bright > 0.12) tips.push('存在反光/过曝（' + (s.bright * 100).toFixed(0) + '% 像素），建议调整角度');
+  if (s.sharp < 200) tips.push('画面偏模糊（清晰度 ' + s.sharp.toFixed(0) + '），建议重拍');
+  const el = document.getElementById('eQualityResult');
+  if (tips.length) {
+    el.innerHTML = '<div class="e-quality-tip e-q-warn">⚠ ' + tips.join('；') + '。<b>提醒可跳过</b>，仍可继续识别。</div>';
+    toast('质检提示：' + tips[0], 'warn');
+  } else {
+    el.innerHTML = '<div class="e-quality-tip e-q-ok">✅ 图片清晰、亮度正常（清晰度 ' + s.sharp.toFixed(0) + '），可继续识别。</div>';
+    toast('图片质量检查通过', 'success');
+  }
+}
+
+/* ---------- 启动：仅初始化 E 角色增强，不触碰完整版初始化流程 ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  eCheckBackend();
+  eRenderDetBoxes([
+    { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
+    { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
+    { id: 3, name: '导线', cat: '导线', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
+      candidates: ['导线', '电阻'], reason: '名称碰巧也在目录里，需核对参考图' },
+  ]);
+});
+
+</script>
+<script type="module" src="/ui-language.js"></script>
+<script type="module" src="/web-tools.js"></script>
+</body>
+</html>
