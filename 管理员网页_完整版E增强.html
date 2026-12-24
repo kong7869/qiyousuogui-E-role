@@ -357,24 +357,70 @@ th { color: var(--text-sub); font-weight: 500; background: #fafafa; }
     .topbar[data-view="student-accounts"] .topbar-right { justify-content: flex-start; }
   }
 
-/* ===== E 角色演示增强（独立 e 前缀，不影响完整版样式） ===== */
-.e-link-bar { display:flex; align-items:center; gap:10px; padding:9px 16px; background:#eef2ff; border-bottom:1px solid #dbe3ff; font-size:13px; flex-wrap:wrap; margin:-24px -24px 20px; border-radius:0 0 8px 8px; }
-.e-link-dot { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:6px; }
-.e-link-on { background:var(--success); } .e-link-off { background:var(--warning); }
-.e-mode-sel { padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; background:#fff; }
-.e-photo-stage { position:relative; width:100%; max-width:560px; aspect-ratio:4/3; background:#37474f; border-radius:8px; overflow:hidden; margin:12px 0; }
-.e-photo-stage svg { position:absolute; inset:0; width:100%; height:100%; }
-.e-det-box { fill:rgba(37,99,235,.10); stroke:#5b9bff; stroke-width:2.5; cursor:pointer; transition:fill .15s, stroke .15s; }
-.e-det-box:hover, .e-det-box.hl { fill:rgba(37,99,235,.30); stroke:#f56c6c; stroke-width:4; }
+/* ===== E 角色增强（独立 e 前缀，不改动完整版样式） ===== */
+.e-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.e-head-note { font-size:12px; font-weight:400; color:var(--text-sub); }
+.e-head-tools { display:inline-flex; align-items:center; gap:14px; font-size:13px; font-weight:400; color:var(--text-sub); }
+.e-text-btn { border:0; background:none; padding:0; color:var(--primary); font-size:13px; cursor:pointer; }
+.e-text-btn:hover { text-decoration:underline; }
+
+/* 顶部连接状态 */
+.e-conn { position:relative; font-size:13px; }
+.e-conn > summary { list-style:none; display:inline-flex; align-items:center; gap:7px; padding:9px 12px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--text); cursor:pointer; user-select:none; }
+.e-conn > summary::-webkit-details-marker { display:none; }
+.e-conn > summary:hover { background:#fafafa; }
+.e-conn-dot { width:7px; height:7px; border-radius:50%; background:#b8bec8; flex:none; }
+.e-conn-dot.on { background:var(--success); }
+.e-conn-dot.off { background:var(--warning); }
+.e-conn-caret { width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid #9aa1ad; margin-left:1px; }
+.e-conn-panel { position:absolute; right:0; top:calc(100% + 8px); width:288px; padding:16px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(15,23,42,.12); z-index:30; }
+.e-conn-field { display:grid; gap:6px; font-size:13px; color:var(--text-sub); }
+.e-conn-field select { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--text); font-size:13px; }
+.e-conn-hint { margin:10px 0 12px; font-size:12px; line-height:1.6; color:var(--text-sub); }
+.e-conn-actions { display:flex; justify-content:flex-end; }
+
+/* 识别框与照片质检 */
+.e-vision { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(240px, 1fr); gap:20px; align-items:start; }
+.e-stage { position:relative; aspect-ratio:4/3; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#dfe5ea; }
+.e-stage svg { display:block; width:100%; height:100%; }
+.e-det-box { fill:rgba(37,99,235,.04); stroke:#3b82f6; stroke-width:2; vector-effect:non-scaling-stroke; cursor:pointer; transition:fill .15s, stroke .15s; }
+.e-det-box:hover, .e-det-box.hl { fill:rgba(37,99,235,.14); stroke:#ef4444; }
 .e-det-box.conflict { stroke:#e6a23c; stroke-dasharray:6 4; }
-.e-det-label { font-size:13px; fill:#fff; paint-order:stroke; stroke:#12232e; stroke-width:3px; font-weight:600; }
-.e-quality-tip { padding:10px 14px; border-radius:8px; font-size:13px; margin:8px 0; line-height:1.7; }
-.e-q-ok { background:#f0f9eb; color:#1f6f4b; } .e-q-warn { background:#fdf6ec; color:#a86a1e; }
-.e-op-id { font-family:Consolas,monospace; font-size:11px; color:#909399; }
-.e-legend-item { display:inline-flex; align-items:center; gap:6px; margin:4px 12px 4px 0; cursor:pointer; font-size:13px; }
-.e-legend-item .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
-.e-cand-pop { position:absolute; background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); z-index:5; }
-.e-badge { display:inline-block; padding:2px 8px; border-radius:4px; background:#eef2ff; color:var(--primary); font-size:11px; margin-left:8px; vertical-align:middle; }
+.e-det-label { font-size:13px; font-weight:600; fill:#fff; paint-order:stroke; stroke:rgba(15,23,42,.72); stroke-width:3px; pointer-events:none; }
+.e-cand-pop { position:absolute; z-index:5; width:220px; padding:12px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(15,23,42,.16); font-size:12px; line-height:1.7; color:var(--text-sub); }
+.e-cand-pop b { display:block; font-size:13px; color:var(--text); margin-bottom:2px; }
+.e-side { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.e-side-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.e-quality { margin:0; padding:10px 12px; border-radius:6px; background:#f5f7fa; color:var(--text-sub); font-size:13px; line-height:1.65; }
+.e-quality.ok { background:#f0f9eb; color:#3d7a35; }
+.e-quality.warn { background:#fdf6ec; color:#9a6a2f; }
+.e-result-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border); font-size:13px; color:var(--text-sub); }
+.e-result-list { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.e-result-list li { display:flex; align-items:center; gap:8px; padding:8px 6px; border-radius:6px; font-size:13px; cursor:pointer; }
+.e-result-list li:hover { background:#f5f7fa; }
+.e-swatch { width:8px; height:8px; border-radius:2px; background:#3b82f6; flex:none; }
+.e-result-list li.conflict .e-swatch { background:var(--warning); }
+.e-res-name { color:var(--text); }
+.e-res-cat { color:var(--text-sub); font-size:12px; }
+.e-result-list .tag { margin-left:auto; }
+
+/* 借还防重复提交 */
+.e-demo { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:20px; align-items:start; }
+.e-op-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 0; border-bottom:1px solid #f0f2f5; }
+.e-op-row:first-child { padding-top:0; }
+.e-op-row:last-child { border-bottom:0; padding-bottom:0; }
+.e-op-name { width:96px; font-size:14px; color:var(--text); }
+.e-op-qty { font-size:13px; color:var(--text-sub); margin-right:4px; }
+.e-log-head { font-size:13px; color:var(--text-sub); padding-bottom:8px; border-bottom:1px solid var(--border); }
+.e-log { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px; max-height:202px; overflow:auto; }
+.e-log li { display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; background:#f7f8fa; font-size:13px; color:var(--text); }
+.e-log li.e-log-empty { background:none; padding:8px 0; color:var(--text-sub); display:block; line-height:1.7; }
+.e-log-op { margin-left:auto; font-family:Consolas, monospace; font-size:11px; color:#8a93a0; white-space:nowrap; }
+
+@media (max-width: 820px) {
+  .e-vision, .e-demo { grid-template-columns:minmax(0, 1fr); }
+  .e-conn-panel { left:0; right:auto; width:min(288px, calc(100vw - 32px)); }
+}
 </style>
 </head>
 <body>
@@ -571,20 +617,24 @@ th { color: var(--text-sub); font-weight: 500; background: #fafafa; }
     <div class="nav-item" data-view="question" onclick="switchView('question')">题库审核</div>
   </aside>
   <div class="content">
-
-    <div class="e-link-bar" id="eLinkBar">
-      <span><span class="e-link-dot e-link-off" id="eLinkDot"></span><b id="eLinkText">联调状态：正在检测后端…</b></span>
-      <span>联调方式：</span>
-      <select class="e-mode-sel" id="eModeSel" onchange="eSetMode(this.value)">
-        <option value="local">本地后端联调（同源）</option>
-        <option value="mock">本地模拟（不发请求，可离线演示）</option>
-      </select>
-      <button class="btn btn-secondary" onclick="eCheckBackend()">重新连接</button>
-      <span id="eModeHint" style="color:var(--text-sub)"></span>
-    </div>
     <div class="topbar">
       <h1 id="viewTitle">台账与盘点</h1>
       <div class="topbar-right">
+        <details class="e-conn" id="eConn">
+          <summary title="后端连接与联调方式"><span class="e-conn-dot" id="eConnDot"></span><span id="eConnText">检测后端</span><span class="e-conn-caret"></span></summary>
+          <div class="e-conn-panel">
+            <label class="e-conn-field">联调方式
+              <select id="eModeSel" onchange="eSetMode(this.value)">
+                <option value="local">连接本地后端（同源）</option>
+                <option value="mock">本地模拟，不发送请求</option>
+              </select>
+            </label>
+            <p class="e-conn-hint" id="eModeHint">正在检测后端服务…</p>
+            <div class="e-conn-actions">
+              <button type="button" class="btn btn-secondary" onclick="eCheckBackend()">重新检测</button>
+            </div>
+          </div>
+        </details>
         <button type="button" class="btn btn-secondary" data-ui-language lang="en" aria-label="Switch to English">English</button>
         <div class="admin-info" id="webAccount">原型演示</div>
         <button type="button" class="btn btn-secondary" id="teacherInviteOpen" hidden>邀请教师</button>
@@ -711,27 +761,85 @@ th { color: var(--text-sub); font-weight: 500; background: #fafafa; }
 
 
       <section class="card" id="eVisionCard">
-        <div class="card-title">照片识别框叠加与质量检查（E1 / E2）<span class="e-badge">E 角色演示增强 · 本地样例</span></div>
-        <div class="toolbar">
-          <button class="btn" onclick="eRunQualityCheck()">上传并检查质量（E2）</button>
-          <button class="btn btn-secondary" onclick="eRunVision()">调用识图返回检测框</button>
-          <span id="eQualityResult"></span>
+        <div class="card-title e-card-head">
+          <span>识别框与照片质检</span>
+          <span class="e-head-note">示例照片</span>
         </div>
-        <div class="e-photo-stage" id="ePhotoStage">
-          <svg id="eDetSvg" viewBox="0 0 800 600" preserveAspectRatio="none">
-            <rect width="800" height="600" fill="#37474f"/>
-            <g fill="#546e7a" opacity="0.85">
-              <rect x="90" y="120" width="180" height="300" rx="8"/>
-              <rect x="340" y="100" width="180" height="280" rx="8"/>
-              <rect x="600" y="180" width="160" height="220" rx="8"/>
-            </g>
-            <g id="eDetBoxes"></g>
-          </svg>
-          <div id="eCandPop" class="e-cand-pop" style="display:none"></div>
+        <div class="e-vision">
+          <div class="e-stage" id="ePhotoStage">
+            <svg id="eDetSvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="待识别照片示意">
+              <defs>
+                <linearGradient id="eBench" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#cbd3da"/>
+                </linearGradient>
+                <linearGradient id="eBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fafbfc"/><stop offset="1" stop-color="#dde2e7"/>
+                </linearGradient>
+                <radialGradient id="eDial" cx="0.5" cy="0.4" r="0.75">
+                  <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9edf0"/>
+                </radialGradient>
+                <filter id="eSh" x="-20%" y="-20%" width="140%" height="150%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1f2937" flood-opacity="0.16"/>
+                </filter>
+              </defs>
+              <rect width="800" height="600" fill="url(#eBench)"/>
+              <rect width="800" height="96" fill="#f4f6f8" opacity="0.6"/>
+              <g fill="none" stroke-linecap="round" stroke-width="7" opacity="0.85">
+                <path d="M176 392 C 176 470 280 512 390 350" stroke="#b23a3a"/>
+                <path d="M236 392 C 236 486 350 528 466 350" stroke="#2f3742"/>
+                <path d="M468 352 C 540 470 610 430 648 352" stroke="#b23a3a"/>
+                <path d="M500 352 C 560 446 600 410 632 330" stroke="#2f3742"/>
+              </g>
+              <!-- 电流表 -->
+              <g filter="url(#eSh)">
+                <rect x="88" y="120" width="184" height="288" rx="14" fill="url(#eBody)" stroke="#aab3bc" stroke-width="2"/>
+                <circle cx="180" cy="226" r="66" fill="url(#eDial)" stroke="#b6bec6" stroke-width="2"/>
+                <path d="M131.5 198 A 56 56 0 0 1 228.5 198" fill="none" stroke="#8b949e" stroke-width="10" stroke-dasharray="2 8" opacity="0.75"/>
+                <line x1="180" y1="226" x2="154" y2="182" stroke="#b23a3a" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="180" cy="226" r="5" fill="#2f3742"/>
+                <text x="180" y="322" text-anchor="middle" font-size="30" font-weight="600" fill="#475569">A</text>
+                <circle cx="156" cy="382" r="9" fill="#b23a3a" stroke="#7f1d1d" stroke-width="2"/>
+                <circle cx="204" cy="382" r="9" fill="#2f3742" stroke="#111827" stroke-width="2"/>
+              </g>
+              <!-- 电压表 -->
+              <g filter="url(#eSh)">
+                <rect x="336" y="102" width="184" height="276" rx="14" fill="url(#eBody)" stroke="#aab3bc" stroke-width="2"/>
+                <circle cx="428" cy="206" r="64" fill="url(#eDial)" stroke="#b6bec6" stroke-width="2"/>
+                <path d="M381.2 179 A 54 54 0 0 1 474.8 179" fill="none" stroke="#8b949e" stroke-width="10" stroke-dasharray="2 8" opacity="0.75"/>
+                <line x1="428" y1="206" x2="402" y2="163" stroke="#b23a3a" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="428" cy="206" r="5" fill="#2f3742"/>
+                <text x="428" y="300" text-anchor="middle" font-size="28" font-weight="600" fill="#475569">V</text>
+                <circle cx="404" cy="348" r="9" fill="#b23a3a" stroke="#7f1d1d" stroke-width="2"/>
+                <circle cx="452" cy="348" r="9" fill="#2f3742" stroke="#111827" stroke-width="2"/>
+              </g>
+              <!-- 电阻箱 -->
+              <g filter="url(#eSh)">
+                <rect x="600" y="180" width="168" height="180" rx="12" fill="url(#eBody)" stroke="#aab3bc" stroke-width="2"/>
+                <g fill="#f4f5f7" stroke="#9aa3ad" stroke-width="2">
+                  <circle cx="640" cy="230" r="15"/><circle cx="692" cy="230" r="15"/>
+                  <circle cx="640" cy="288" r="15"/><circle cx="692" cy="288" r="15"/>
+                </g>
+                <g stroke="#475569" stroke-width="3" stroke-linecap="round">
+                  <line x1="640" y1="230" x2="649" y2="220"/><line x1="692" y1="230" x2="684" y2="219"/>
+                  <line x1="640" y1="288" x2="650" y2="295"/><line x1="692" y1="288" x2="683" y2="297"/>
+                </g>
+                <text x="684" y="340" text-anchor="middle" font-size="20" font-weight="600" fill="#475569">Ω</text>
+              </g>
+              <g id="eDetBoxes"></g>
+            </svg>
+            <div id="eCandPop" class="e-cand-pop" style="display:none"></div>
+          </div>
+          <div class="e-side">
+            <div class="e-side-actions">
+              <button type="button" class="btn btn-secondary" onclick="eRunQualityCheck()">检查照片质量</button>
+              <button type="button" class="btn btn-secondary" onclick="eRunVision()">重新识别</button>
+            </div>
+            <p class="e-quality" id="eQualityResult">尚未检查。点击「检查照片质量」查看模糊、过暗与反光情况。</p>
+            <div class="e-result-head"><span>识别结果</span><span id="eDetCount"></span></div>
+            <ul class="e-result-list" id="eDetList"></ul>
+            <p class="web-note" style="margin:0">点右侧条目可高亮对应识别框；点框可查看候选类别。</p>
+          </div>
         </div>
-        <div style="font-size:13px;color:var(--text-sub)">点下方器材名高亮对应框；点框展开候选类别。冲突项（错误名称碰巧也在目录里）优先复核。</div>
-        <div id="eDetLegend" style="margin-top:10px"></div>
-        <p class="web-note" style="margin-top:8px">本卡为 E 角色交互演示样例（SVG viewBox = 原图尺寸，按比例缩放）；真实盘点请以上方「单张照片盘点」为准。</p>
       </section>
       <section class="card" id="liveCounts" hidden>
         <h2 class="card-title">清点器材</h2>
@@ -875,22 +983,38 @@ th { color: var(--text-sub); font-weight: 500; background: #fafafa; }
 
     <!-- ===== 视图：借还与复核 ===== -->
     <div id="view-borrow" style="display:none">
-      <div class="card" style="border-left:4px solid var(--primary)">
-        <div class="card-title">验收演示：A-01 电流表 5 件的借还与幂等去重（E3）<span class="e-badge">E 角色演示增强 · 本地样例</span></div>
-        <div style="font-size:13px;color:var(--text-sub);margin-bottom:10px">
-          依次点 ①→⑤：借 2（剩 3）→重复借出被拦截→还 1（4）→还 1（5）→重复归还被拦截（仍为 5）。
-          当前 A-01 电流表库存：<b id="eDemoStock" style="font-size:18px;color:var(--primary)">5</b> 件
+      <section class="card" id="eDemoCard">
+        <div class="card-title e-card-head">
+          <span>借还防重复提交</span>
+          <span class="e-head-tools">
+            <span>A-01 电流表 · 当前库存 <b id="eDemoStock" style="font-size:16px;color:var(--text);font-variant-numeric:tabular-nums">5</b> 件</span>
+            <button type="button" class="e-text-btn" onclick="eResetDemo()">重置</button>
+          </span>
         </div>
-        <div class="op-btns">
-          <button class="btn btn-op" onclick="eDemoOp('borrow','op-demo-borrow',2,this)">① 借出 2</button>
-          <button class="btn btn-secondary btn-op" onclick="eDemoOp('borrow','op-demo-borrow',2,this)">② 重复借出</button>
-          <button class="btn btn-success btn-op" onclick="eDemoOp('return','op-demo-ret1',1,this)">③ 归还 1</button>
-          <button class="btn btn-success btn-op" onclick="eDemoOp('return','op-demo-ret2',1,this)">④ 归还 1</button>
-          <button class="btn btn-secondary btn-op" onclick="eDemoOp('return','op-demo-ret2',1,this)">⑤ 重复归还</button>
+        <div class="e-demo">
+          <div>
+            <div class="e-op-row">
+              <span class="e-op-name">借出</span>
+              <span class="e-op-qty">2 件</span>
+              <button type="button" class="btn btn-op" onclick="eDemoOp('borrow','new',2)">提交</button>
+              <button type="button" class="btn btn-secondary btn-op" onclick="eDemoOp('borrow','repeat',2)">重复提交</button>
+            </div>
+            <div class="e-op-row">
+              <span class="e-op-name">归还</span>
+              <span class="e-op-qty">1 件</span>
+              <button type="button" class="btn btn-success btn-op" onclick="eDemoOp('return','new',1)">提交</button>
+              <button type="button" class="btn btn-secondary btn-op" onclick="eDemoOp('return','repeat',1)">重复提交</button>
+            </div>
+            <p class="web-note" style="margin:12px 0 0">「重复提交」沿用上一次的操作编号，服务端只记一次，库存不会再次变化。</p>
+          </div>
+          <div>
+            <div class="e-log-head">操作记录</div>
+            <ul class="e-log" id="eDemoLog">
+              <li class="e-log-empty">尚未执行操作。先点一次「提交」，再点「重复提交」观察结果。</li>
+            </ul>
+          </div>
         </div>
-        <div id="eDemoLog" style="margin-top:10px;font-size:12px;color:#606266;line-height:1.9"></div>
-        <p class="web-note" style="margin-top:8px">本卡用本地操作编号锁演示幂等去重，不写入正式台账，也不影响上方真实借还记录。</p>
-      </div>
+      </section>
 
       <div id="liveBorrow" hidden>
         <section class="card" id="loanRecordPanel" hidden aria-labelledby="loanRecordTitle">
@@ -1878,134 +2002,189 @@ function renderAll() {
 }
 
 /* ============================================================
-   E 角色演示增强（独立 e 前缀，不覆盖完整版任何函数与数据模型）
-   - 联调状态条：探测真实存在的 /api/session 判断后端在线
-   - E3 幂等验收：本地操作编号锁演示去重，不写正式台账
-   - E1 SVG 识别框 / E2 canvas 质检：本地演示样例
+   E 角色增强（独立 e 前缀，不覆盖完整版任何函数与数据模型）
    ============================================================ */
-let eLinked = false;
+const E_SVG_NS = 'http://www.w3.org/2000/svg';
 let eMode = 'local';
 let eOpLocks = {};
+let eDemoSeq = { borrow: 0, return: 0 };
+let eLastOp = { borrow: null, return: null };
 let eDetBoxes = [];
 
-function eSetLink(on, text) {
-  eLinked = on;
-  const dot = document.getElementById('eLinkDot');
-  if (dot) dot.className = 'e-link-dot ' + (on ? 'e-link-on' : 'e-link-off');
-  const t = document.getElementById('eLinkText');
+function eSetLink(state, text) {
+  const dot = document.getElementById('eConnDot');
+  if (dot) dot.className = 'e-conn-dot' + (state === 'on' ? ' on' : state === 'off' ? ' off' : '');
+  const t = document.getElementById('eConnText');
   if (t) t.textContent = text;
 }
 
 async function eCheckBackend() {
-  eSetLink(false, '联调状态：正在检测后端…');
+  eSetLink('busy', '检测后端');
+  const hint = document.getElementById('eModeHint');
   if (eMode === 'mock') {
-    eSetLink(false, '联调状态：本地模拟（不发请求）');
-    document.getElementById('eModeHint').textContent = '离线可演示全部增强交互，数据为内置样例';
+    eSetLink('off', '本地模拟');
+    hint.textContent = '不发送请求，页面使用内置样例数据，离线也可演示。';
     return;
   }
   try {
     // 完整版真实存在的接口：未登录返回 401，但说明 Flask 服务在线
     const resp = await fetch('/api/session', { credentials: 'same-origin' });
     if (resp.status === 401 || resp.ok) {
-      eSetLink(true, '联调状态：已连接后端（' + (resp.ok ? '已登录' : '未登录，可演示') + '）');
-      document.getElementById('eModeHint').textContent = '完整版真实业务接口可用；E 角色增强卡为本地演示样例';
+      eSetLink('on', '后端已连接');
+      hint.textContent = '已连接到同源 Flask 服务（/api/session 可访问）。';
     } else {
-      eSetLink(false, '联调状态：后端返回 ' + resp.status + '，已回退本地模拟');
+      eSetLink('off', '后端异常 ' + resp.status);
+      hint.textContent = '后端返回 ' + resp.status + '，当前按本地模拟运行。';
     }
-  } catch (e) {
-    eSetLink(false, '联调状态：后端不可达，已回退本地模拟');
-    document.getElementById('eModeHint').textContent = '请先按 README 启动本地预览，或切到「本地模拟」';
+  } catch (err) {
+    eSetLink('off', '本地模拟');
+    hint.textContent = '未检测到本地服务，当前按本地模拟运行。启动方式见 README。';
   }
 }
 
 function eSetMode(v) { eMode = v; eCheckBackend(); }
 
-/* ---------- E3：本地幂等验收演示 ---------- */
-async function eDemoOp(kind, opId, qty, btn) {
+/* ---------- 借还防重复提交（本地演示，不写正式台账） ---------- */
+function eDemoOp(kind, mode, qty) {
   const log = document.getElementById('eDemoLog');
-  if (btn) btn.disabled = true;
-  const line = document.createElement('div');
-  log.appendChild(line);
-  line.textContent = '⏳ 提交中…（操作编号 ' + opId + '）';
-  try {
-    let r;
-    if (eOpLocks[opId]) {
-      r = { duplicate: true, balance_after: eOpLocks[opId], message: '该编号已处理，库存不变' };
-    } else {
-      const cur = parseInt(document.getElementById('eDemoStock').textContent);
-      const after = kind === 'borrow' ? cur - qty : cur + qty;
-      eOpLocks[opId] = after;
-      document.getElementById('eDemoStock').textContent = after;
-      r = { duplicate: false, balance_after: after, message: '库存 ' + cur + ' → ' + after };
-    }
-    line.innerHTML = (r.duplicate ? '⛔ 幂等拦截' : '✅ ' + (kind === 'borrow' ? '借出' : '归还')) +
-      '｜' + r.message + '｜库存 ' + r.balance_after + ' 件｜' +
-      '<span class="e-op-id">' + opId + '</span>';
-    toast(r.message, r.duplicate ? 'warn' : 'success');
-  } catch (e) {
-    line.textContent = '❌ 失败：' + e.message + '（可重试，沿用同一操作编号 ' + opId + '）';
-  } finally {
-    if (btn) setTimeout(() => btn.disabled = false, 600);
+  const stockEl = document.getElementById('eDemoStock');
+  if (!log || !stockEl) return;
+
+  let opId;
+  if (mode === 'repeat') {
+    opId = eLastOp[kind];
+    if (!opId) { toast('请先提交一次，再测试重复提交', 'info'); return; }
+  } else {
+    eDemoSeq[kind] += 1;
+    opId = 'op-demo-' + kind + '-' + eDemoSeq[kind];
+    eLastOp[kind] = opId;
   }
+
+  const empty = log.querySelector('.e-log-empty');
+  if (empty) empty.remove();
+
+  const cur = parseInt(stockEl.textContent, 10);
+  const duplicate = Object.prototype.hasOwnProperty.call(eOpLocks, opId);
+  const li = document.createElement('li');
+  const tag = document.createElement('span');
+  const msg = document.createElement('span');
+  const op = document.createElement('span');
+  op.className = 'e-log-op';
+  op.textContent = opId;
+
+  if (duplicate) {
+    tag.className = 'tag tag-warn';
+    tag.textContent = '已拦截';
+    msg.textContent = '重复提交，库存保持 ' + cur + ' 件';
+    toast('重复提交已拦截，库存没有变化', 'warn');
+  } else {
+    const after = kind === 'borrow' ? cur - qty : cur + qty;
+    eOpLocks[opId] = after;
+    stockEl.textContent = after;
+    tag.className = 'tag tag-human';
+    tag.textContent = '已记账';
+    msg.textContent = (kind === 'borrow' ? '借出 ' : '归还 ') + qty + ' 件，库存 ' + cur + ' → ' + after;
+    toast('已记账，库存 ' + cur + ' → ' + after + ' 件', 'success');
+  }
+  li.appendChild(tag); li.appendChild(msg); li.appendChild(op);
+  log.appendChild(li);
+  log.scrollTop = log.scrollHeight;
 }
 
-/* ---------- E1：SVG 识别框叠加交互 ---------- */
+function eResetDemo() {
+  eOpLocks = {};
+  eDemoSeq = { borrow: 0, return: 0 };
+  eLastOp = { borrow: null, return: null };
+  const stockEl = document.getElementById('eDemoStock');
+  if (stockEl) stockEl.textContent = '5';
+  const log = document.getElementById('eDemoLog');
+  if (log) log.innerHTML = '<li class="e-log-empty">尚未执行操作。先点一次「提交」，再点「重复提交」观察结果。</li>';
+}
+
+/* ---------- 识别框叠加 ---------- */
 function eRenderDetBoxes(boxes) {
   eDetBoxes = boxes || [];
   const g = document.getElementById('eDetBoxes');
-  const legend = document.getElementById('eDetLegend');
-  if (!g || !legend) return;
-  g.innerHTML = ''; legend.innerHTML = '';
+  const list = document.getElementById('eDetList');
+  const count = document.getElementById('eDetCount');
+  if (!g || !list) return;
+  g.innerHTML = ''; list.innerHTML = '';
   const W = 800, H = 600;
+
   eDetBoxes.forEach(b => {
     const [x1, y1, x2, y2] = b.region;
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const rect = document.createElementNS(E_SVG_NS, 'rect');
     rect.setAttribute('x', x1 * W); rect.setAttribute('y', y1 * H);
     rect.setAttribute('width', (x2 - x1) * W); rect.setAttribute('height', (y2 - y1) * H);
-    rect.setAttribute('rx', '4'); rect.setAttribute('class', 'e-det-box' + (b.conflict ? ' conflict' : ''));
+    rect.setAttribute('rx', '4');
+    rect.setAttribute('class', 'e-det-box' + (b.conflict ? ' conflict' : ''));
     rect.setAttribute('id', 'eBox' + b.id);
-    rect.addEventListener('click', ev => eShowCandidate(ev, b));
+    rect.addEventListener('click', ev => { ev.stopPropagation(); eShowCandidate(ev, b); });
     g.appendChild(rect);
-    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    label.setAttribute('x', x1 * W + 4); label.setAttribute('y', y1 * H - 6);
-    label.setAttribute('class', 'e-det-label'); label.textContent = b.name + (b.conflict ? ' ⚠' : '');
+
+    const label = document.createElementNS(E_SVG_NS, 'text');
+    label.setAttribute('x', x1 * W + 4); label.setAttribute('y', y1 * H - 9);
+    label.setAttribute('class', 'e-det-label');
+    label.textContent = b.name;
     g.appendChild(label);
-    legend.innerHTML += '<span class="e-legend-item" onclick="eHighlightBox(' + b.id + ')">' +
-      '<span class="sw" style="background:' + (b.conflict ? '#e6a23c' : '#5b9bff') + '"></span>' +
-      b.name + (b.conflict ? '（冲突·优先复核）' : '') + '</span>';
+
+    const li = document.createElement('li');
+    if (b.conflict) li.className = 'conflict';
+    const sw = document.createElement('span'); sw.className = 'e-swatch';
+    const name = document.createElement('span'); name.className = 'e-res-name'; name.textContent = b.name;
+    const cat = document.createElement('span'); cat.className = 'e-res-cat'; cat.textContent = b.cat;
+    li.appendChild(sw); li.appendChild(name); li.appendChild(cat);
+    if (b.conflict) {
+      const t = document.createElement('span'); t.className = 'tag tag-warn'; t.textContent = '待复核';
+      li.appendChild(t);
+    }
+    li.addEventListener('click', () => eHighlightBox(b.id));
+    list.appendChild(li);
   });
-  if (eDetBoxes.some(b => b.conflict)) toast('检测到 1 处名称冲突：错误名称碰巧也在目录里，已优先标记', 'warn');
+  if (count) count.textContent = eDetBoxes.length ? '共 ' + eDetBoxes.length + ' 个' : '未识别';
 }
+
 function eHighlightBox(id) {
   document.querySelectorAll('.e-det-box').forEach(r => r.classList.remove('hl'));
   const el = document.getElementById('eBox' + id);
   if (el) el.classList.add('hl');
 }
+
 function eShowCandidate(ev, b) {
   eHighlightBox(b.id);
   const pop = document.getElementById('eCandPop');
-  const stage = document.getElementById('ePhotoStage').getBoundingClientRect();
-  const x = ev.clientX - stage.left + 10, y = ev.clientY - stage.top + 10;
-  pop.style.left = Math.min(x, stage.width - 210) + 'px';
-  pop.style.top = y + 'px';
-  pop.innerHTML = '<b>' + b.name + '</b>（' + b.cat + '）<br>原始判断：模型建议<br>' +
-    (b.conflict ? '候选：' + (b.candidates || []).join(' / ') + '<br><span style="color:#a86a1e">' + (b.reason || '') + '</span>' : '无冲突') +
-    '<br><button class="btn btn-success" style="margin-top:6px;padding:4px 10px" onclick="toast(\'已确认并保留原始判断\',\'success\');document.getElementById(\'eCandPop\').style.display=\'none\'">采纳/改名</button>';
+  const stage = document.getElementById('ePhotoStage');
+  if (!pop || !stage) return;
+  const r = stage.getBoundingClientRect();
+  pop.innerHTML = '<b>' + b.name + '</b>' + b.cat +
+    (b.conflict
+      ? '<br>同名候选：' + (b.candidates || []).join(' / ') + '<br>' + (b.reason || '')
+      : '<br>只有一个候选，可直接确认。') +
+    '<div style="margin-top:8px;text-align:right"><button type="button" class="btn btn-success" style="padding:5px 12px;font-size:12px" id="eCandOk">确认此结果</button></div>';
   pop.style.display = 'block';
-}
-function eRunVision() {
-  const boxes = [
-    { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
-    { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
-    { id: 3, name: '导线', cat: '导线', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
-      candidates: ['导线', '电阻'], reason: '名称碰巧也在目录里，需核对参考图' },
-  ];
-  eRenderDetBoxes(boxes);
-  document.getElementById('eCandPop').style.display = 'none';
-  toast('本地演示：返回 ' + boxes.length + ' 个框', 'info');
+  pop.style.left = Math.min(Math.max(ev.clientX - r.left + 12, 8), Math.max(r.width - 232, 8)) + 'px';
+  pop.style.top = Math.min(Math.max(ev.clientY - r.top + 12, 8), Math.max(r.height - 148, 8)) + 'px';
+  const ok = document.getElementById('eCandOk');
+  if (ok) ok.addEventListener('click', () => {
+    pop.style.display = 'none';
+    toast('已确认：' + b.name + '（' + b.cat + '）', 'success');
+  });
 }
 
-/* ---------- E2：上传前模糊 / 过暗 / 反光检测 ---------- */
+const E_DEMO_BOXES = [
+  { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
+  { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
+  { id: 3, name: '电阻箱', cat: '电学仪表', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
+    candidates: ['电阻箱', '电阻'], reason: '与「电阻」名称相近，需对照参考图确认' },
+];
+
+function eRunVision() {
+  const pop = document.getElementById('eCandPop');
+  if (pop) pop.style.display = 'none';
+  eRenderDetBoxes(E_DEMO_BOXES);
+}
+
+/* ---------- 照片质量检查（模糊 / 过暗 / 反光） ---------- */
 function eLuminanceStats() {
   const c = document.createElement('canvas'); c.width = 160; c.height = 120;
   const x = c.getContext('2d');
@@ -2026,31 +2205,39 @@ function eLuminanceStats() {
   }
   return { dark: dark / tot, bright: bright / tot, sharp: lapSq / tot };
 }
+
 function eRunQualityCheck() {
+  const el = document.getElementById('eQualityResult');
+  if (!el) return;
   const s = eLuminanceStats();
   const tips = [];
   if (s.dark > 0.12) tips.push('画面偏暗（' + (s.dark * 100).toFixed(0) + '% 像素），建议补光或重拍');
-  if (s.bright > 0.12) tips.push('存在反光/过曝（' + (s.bright * 100).toFixed(0) + '% 像素），建议调整角度');
+  if (s.bright > 0.12) tips.push('存在反光或过曝（' + (s.bright * 100).toFixed(0) + '% 像素），建议调整角度');
   if (s.sharp < 200) tips.push('画面偏模糊（清晰度 ' + s.sharp.toFixed(0) + '），建议重拍');
-  const el = document.getElementById('eQualityResult');
   if (tips.length) {
-    el.innerHTML = '<div class="e-quality-tip e-q-warn">⚠ ' + tips.join('；') + '。<b>提醒可跳过</b>，仍可继续识别。</div>';
-    toast('质检提示：' + tips[0], 'warn');
+    el.className = 'e-quality warn';
+    el.textContent = tips.join('；') + '。可重拍，也可继续识别。';
+    toast('照片质量有提示项，建议重拍', 'warn');
   } else {
-    el.innerHTML = '<div class="e-quality-tip e-q-ok">✅ 图片清晰、亮度正常（清晰度 ' + s.sharp.toFixed(0) + '），可继续识别。</div>';
-    toast('图片质量检查通过', 'success');
+    el.className = 'e-quality ok';
+    el.textContent = '照片清晰、亮度正常（清晰度 ' + s.sharp.toFixed(0) + '），可以继续识别。';
+    toast('照片质量检查通过', 'success');
   }
 }
 
 /* ---------- 启动：仅初始化 E 角色增强，不触碰完整版初始化流程 ---------- */
 window.addEventListener('DOMContentLoaded', () => {
   eCheckBackend();
-  eRenderDetBoxes([
-    { id: 1, name: '电流表', cat: '电学仪表', region: [0.11, 0.20, 0.34, 0.68], conflict: false },
-    { id: 2, name: '电压表', cat: '电学仪表', region: [0.42, 0.17, 0.65, 0.62], conflict: false },
-    { id: 3, name: '导线', cat: '导线', region: [0.75, 0.30, 0.96, 0.60], conflict: true,
-      candidates: ['导线', '电阻'], reason: '名称碰巧也在目录里，需核对参考图' },
-  ]);
+  eRenderDetBoxes(E_DEMO_BOXES);
+  const stage = document.getElementById('ePhotoStage');
+  if (stage) stage.addEventListener('click', () => {
+    const pop = document.getElementById('eCandPop');
+    if (pop) pop.style.display = 'none';
+  });
+  document.addEventListener('click', ev => {
+    const conn = document.getElementById('eConn');
+    if (conn && conn.open && !conn.contains(ev.target)) conn.open = false;
+  });
 });
 
 </script>
